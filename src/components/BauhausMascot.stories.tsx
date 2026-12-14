@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { BauhausMascot } from './BauhausMascot'
 
+const poses = ['sitting', 'standing', 'working', 'running'] as const
+const expressions = ['curious', 'focused', 'happy', 'playful', 'proud', 'calm'] as const
+
 const meta = {
   title: 'Foundations/BauhausMascot',
   component: BauhausMascot,
@@ -8,7 +11,7 @@ const meta = {
   argTypes: {
     pose: {
       control: 'select',
-      options: ['standing', 'working', 'running'],
+      options: poses,
     },
     variant: {
       control: 'select',
@@ -16,7 +19,7 @@ const meta = {
     },
     expression: {
       control: 'select',
-      options: ['curious', 'focused', 'happy', 'playful', 'proud', 'calm'],
+      options: expressions,
     },
     direction: {
       control: 'inline-radio',
@@ -26,11 +29,11 @@ const meta = {
     label: { control: 'text' },
   },
   args: {
-    pose: 'standing',
+    pose: 'sitting',
     variant: 'full',
-    expression: 'curious',
-    direction: 'right',
-    scene: false,
+    expression: 'playful',
+    direction: 'left',
+    scene: true,
     label: 'Bauhaus dog mascot',
   },
 } satisfies Meta<typeof BauhausMascot>
@@ -38,16 +41,23 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** The homepage pose. Toggle scene to remove the pointer under Bau's paw. */
 export const Default: Story = {
+  name: 'Playground',
   render: (args) => <BauhausMascot {...args} style={{ width: 420, maxWidth: '100%' }} />,
 }
 
 export const LandingScenes: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 24 }}>
-      <BauhausMascot pose="standing" scene style={{ width: 760, maxWidth: '100%' }} />
-      <BauhausMascot pose="working" scene style={{ width: 520, maxWidth: '100%' }} />
-      <BauhausMascot pose="running" scene style={{ width: 760, maxWidth: '100%' }} />
+      {poses.map((pose) => (
+        <BauhausMascot
+          key={pose}
+          pose={pose}
+          scene
+          style={{ width: pose === 'sitting' || pose === 'working' ? 520 : 760, maxWidth: '100%' }}
+        />
+      ))}
     </div>
   ),
 }
@@ -56,7 +66,7 @@ export const LandingScenes: Story = {
 export const BodySilhouettes: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 24, maxWidth: 760 }}>
-      {(['standing', 'working', 'running'] as const).map((pose) => (
+      {poses.map((pose) => (
         <figure key={pose} style={{ margin: 0 }}>
           <BauhausMascot
             pose={pose}
@@ -74,7 +84,7 @@ export const BodySilhouettes: Story = {
 export const Expressions: Story = {
   render: () => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 20 }}>
-      {(['curious', 'focused', 'happy', 'playful', 'proud', 'calm'] as const).map((expression) => (
+      {expressions.map((expression) => (
         <BauhausMascot key={expression} variant="portrait" expression={expression} />
       ))}
     </div>
@@ -84,7 +94,7 @@ export const Expressions: Story = {
 export const DirectionComparison: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 20 }}>
-      {(['standing', 'working', 'running'] as const).map((pose) => (
+      {poses.map((pose) => (
         <section key={pose}>
           <h2 style={{ margin: '0 0 8px', textTransform: 'capitalize' }}>{pose}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>

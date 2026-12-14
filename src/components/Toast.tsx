@@ -263,7 +263,7 @@ function ToastItem({
         className={cn('bui-reset', 'bui-mt-0.5 bui-h-5 bui-w-5 bui-shrink-0', statusIconColor[status])}
         aria-hidden
       />
-      <div className="bui-reset bui-min-w-0 bui-flex-1">
+      <div className="bui-reset bui-min-w-0 bui-flex-1 [overflow-wrap:anywhere]">
         <p className="bui-reset bui-m-0 bui-font-display bui-font-bold bui-tracking-tight bui-text-ink">
           {toast.title}
         </p>

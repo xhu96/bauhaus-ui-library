@@ -163,7 +163,7 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
           {...props}
           ref={inputRef}
           type="radio"
-          name={props.name ?? ctx.name}
+          name={ctx.name}
           value={value}
           checked={checked}
           disabled={disabled}

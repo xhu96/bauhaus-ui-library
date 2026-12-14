@@ -26,7 +26,7 @@ const checkColor: Record<BauhausColor, string> = {
 }
 
 /**
- * Custom checkbox: a visually-hidden native input drives a 3px-bordered square
+ * Custom checkbox: a visually-hidden native input drives a bordered square
  * that fills with the chosen color and reveals a Check icon when selected.
  */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
@@ -80,6 +80,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
             'peer-focus-visible:bui-outline peer-focus-visible:bui-outline-[3px] peer-focus-visible:bui-outline-offset-2 peer-focus-visible:bui-outline-focus',
             'peer-checked:[&>svg]:bui-opacity-100',
             checkedFill[color],
+            !semantics.invalid && color === 'red' && 'peer-checked:bui-border-transparent',
           )}
         >
           <Check

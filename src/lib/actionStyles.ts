@@ -41,7 +41,8 @@ export function actionStyles({
   intent?: 'primary' | 'secondary' | 'destructive'
 } = {}) {
   return cn(
-    'bui-reset bui-press bui-inline-flex bui-items-center bui-justify-center bui-border-3 bui-border-ink bui-font-display bui-font-semibold bui-uppercase bui-tracking-wide bui-no-underline',
+    'bui-reset bui-press bui-inline-flex bui-items-center bui-justify-center bui-border-3 bui-border-ink bui-font-display bui-font-semibold bui-no-underline',
+    (intent ? intent !== 'secondary' : variant === 'solid') && 'bui-border-transparent',
     'disabled:bui-cursor-not-allowed disabled:bui-opacity-50 disabled:bui-shadow-none',
     sizes[size],
     intent

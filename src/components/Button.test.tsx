@@ -93,8 +93,8 @@ describe('Button', () => {
   })
 
   it.each([
-    ['primary', 'rgb(33 64 154)', 'rgb(255 255 255)'],
-    ['secondary', 'transparent', 'rgb(28 28 28)'],
+    ['primary', 'rgb(18 61 204)', 'rgb(255 255 255)'],
+    ['secondary', 'transparent', 'rgb(20 20 17)'],
     ['destructive', 'rgb(184 30 22)', 'rgb(255 255 255)'],
   ] as const)(
     'uses %s intent even when legacy color and variant conflict',
@@ -112,11 +112,11 @@ describe('Button', () => {
   )
 
   it.each([
-    ['solid', 'yellow', 'sm', 'rgb(244 194 13)', 'rgb(28 28 28)', '2.25rem'],
-    ['outline', 'blue', 'md', 'transparent', 'rgb(33 64 154)', '2.75rem'],
+    ['solid', 'yellow', 'sm', 'rgb(255 202 0)', 'rgb(20 20 17)', '2.25rem'],
+    ['outline', 'blue', 'md', 'transparent', 'rgb(18 61 204)', '2.75rem'],
     ['ghost', 'red', 'lg', 'transparent', 'rgb(184 30 22)', '3.5rem'],
   ] as const)(
-    'preserves legacy %s/%s/%s visuals when intent is absent',
+    'uses the %s/%s/%s palette and size when intent is absent',
     async (variant, color, size, fill, foreground, height) => {
       render(
         <Button variant={variant} color={color} size={size}>

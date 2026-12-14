@@ -27,8 +27,7 @@ const spinnerSizes: Record<Size, number> = {
 }
 
 /**
- * Primary action button. Bauhaus styling: 3px ink border, sharp corners,
- * a hard offset shadow that depresses on click.
+ * Primary action button. Bauhaus styling: square corners and an optional ink shadow.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {

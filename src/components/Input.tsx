@@ -39,8 +39,8 @@ const inputTypesWithoutRequired = new Set<HTMLInputTypeAttribute>([
 ])
 
 /**
- * Thick-bordered text input with optional left/right icon adornments and an
- * error state. Bauhaus styling: 3px ink border, sharp corners.
+ * Text input with optional left/right icon adornments and an
+ * error state. Bauhaus styling: ink border, sharp corners.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {

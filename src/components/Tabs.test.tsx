@@ -5,6 +5,65 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 import { useState } from 'react'
 
 describe('Tabs', () => {
+  it('skips hidden triggers and repairs selection if the active tab becomes hidden', async () => {
+    const view = (hidden: boolean) => (
+      <Tabs>
+        <TabsList>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b" hidden>
+            B
+          </TabsTrigger>
+          <TabsTrigger value="c" hidden={hidden}>
+            C
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    const { rerender } = render(view(false))
+    const first = screen.getByRole('tab', { name: 'A' })
+    first.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'C' })).toHaveFocus()
+    rerender(view(true))
+    expect(first).toHaveAttribute('tabindex', '0')
+    expect(first).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('distinguishes an empty value from no selection and supports keyboard activation', async () => {
+    const change = vi.fn()
+    render(
+      <Tabs onValueChange={change}>
+        <TabsList>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="">Empty</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    const first = screen.getByRole('tab', { name: 'A' })
+    expect(first).toHaveAttribute('aria-selected', 'true')
+    first.focus()
+    await userEvent.keyboard('{End}')
+    expect(screen.getByRole('tab', { name: 'Empty' })).toHaveFocus()
+    expect(change).toHaveBeenCalledWith('')
+  })
+
+  it('preserves accessible panel names for values with spaces and avoids escaped-value collisions', () => {
+    render(
+      <Tabs defaultValue="one two">
+        <TabsList>
+          <TabsTrigger value="one two">Space</TabsTrigger>
+          <TabsTrigger value="one%20two">Percent</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one two">Selected panel</TabsContent>
+      </Tabs>,
+    )
+    const tab = screen.getByRole('tab', { name: 'Space' })
+    const panel = screen.getByRole('tabpanel', { name: 'Space' })
+    expect(tab.id).not.toBe(screen.getByRole('tab', { name: 'Percent' }).id)
+    expect(tab).toHaveAttribute('aria-controls', panel.id)
+    expect(panel.id).not.toMatch(/\s/)
+  })
+
   it.each([
     [undefined, 'horizontal'],
     ['horizontal', 'horizontal'],

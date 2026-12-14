@@ -37,7 +37,7 @@ const statusIcon: Record<Status, ReactNode> = {
 }
 
 /**
- * Inline feedback banner with a semantic status color, full thick ink border,
+ * Inline feedback banner with a semantic status color, ink border,
  * an adaptive tinted background, a colored status icon and an optional dismiss.
  */
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(

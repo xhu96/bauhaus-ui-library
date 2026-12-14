@@ -20,6 +20,8 @@ export interface PaginationProps {
 }
 
 const ELLIPSIS = 'ellipsis'
+// Bound the rendered window even when a caller passes the total as siblingCount.
+const MAX_SIBLINGS = 100
 
 function range(start: number, end: number): number[] {
   const out: number[] = []
@@ -62,10 +64,10 @@ function buildItems(page: number, count: number, siblingCount: number): (number 
  * buttons with ellipsis truncation. The active page fills with a solid color.
  */
 export function Pagination({
-  page,
-  count,
+  page: requestedPage,
+  count: total,
   onPageChange,
-  siblingCount = 1,
+  siblingCount: siblings = 1,
   color = 'ink',
   className,
   'aria-label': ariaLabel = 'Pagination',
@@ -73,7 +75,13 @@ export function Pagination({
   nextLabel = 'Go to next page',
   getPageLabel = (page) => `Go to page ${page}`,
 }: PaginationProps) {
-  if (count <= 0) return null
+  const count = Math.trunc(total)
+  if (!Number.isSafeInteger(count) || count < 1) return null
+
+  const page = Number.isFinite(requestedPage) ? Math.min(count, Math.max(1, Math.trunc(requestedPage))) : 1
+  const siblingCount = Number.isFinite(siblings)
+    ? Math.min(MAX_SIBLINGS, Math.max(0, Math.trunc(siblings)))
+    : 1
 
   const items = buildItems(page, count, siblingCount)
   const atStart = page <= 1

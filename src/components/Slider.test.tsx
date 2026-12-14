@@ -20,7 +20,7 @@ describe('Slider', () => {
     render(<Slider color="blue" aria-label="Blue slider" />)
 
     const slider = screen.getByRole('slider', { name: 'Blue slider' })
-    expect(slider).toHaveStyle({ accentColor: '#21409A' })
+    expect(slider).toHaveStyle({ accentColor: 'rgb(var(--bui-blue))', color: 'rgb(var(--bui-blue))' })
   })
 
   it('respects disabled state', () => {

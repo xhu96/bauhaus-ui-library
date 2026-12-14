@@ -9,7 +9,6 @@ storybook-static
 node_modules
 coverage
 .worktrees
-.superpowers
 package-lock.json
 *.svg
 *.mdx

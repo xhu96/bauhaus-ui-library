@@ -9,7 +9,7 @@ it('runs the installation button example', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Button works')
 })
 
-it('submits and resets the preview native form', async () => {
+it('submits and resets the native form', async () => {
   const user = userEvent.setup()
   render(<NativeFormExample />)
   await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Ada')

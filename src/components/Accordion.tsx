@@ -164,8 +164,8 @@ export function AccordionTrigger({
       onKeyDown={onKeyDown}
       className={cn(
         'bui-reset',
-        'bui-press bui-flex bui-w-full bui-items-center bui-justify-between bui-gap-3 bui-px-4 bui-py-3 bui-text-left bui-font-display bui-text-base bui-font-semibold bui-uppercase bui-tracking-wide bui-text-ink',
-        open ? 'bui-bg-byellow' : 'bui-bg-transparent hover:bui-bg-paper-dark',
+        'bui-press bui-flex bui-w-full bui-items-center bui-justify-between bui-gap-3 bui-px-4 bui-py-3 bui-text-left bui-font-display bui-text-base bui-font-semibold bui-text-ink',
+        open ? 'bui-bg-byellow bui-text-coal' : 'bui-bg-transparent hover:bui-bg-paper-dark',
         className,
       )}
     >

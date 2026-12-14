@@ -16,19 +16,25 @@ import { solidColor, type BauhausColor } from '@/lib/types'
 import { composeEventHandlers } from '@/lib/composeEventHandlers'
 
 interface TabsContextValue {
-  value: string
+  value: string | undefined
   orientation: 'horizontal' | 'vertical'
   setValue: (v: string) => void
   baseId: string
   register: (value: string, el: HTMLButtonElement | null) => void
   focusAdjacent: (current: string, dir: 1 | -1) => void
   focusEdge: (edge: 'first' | 'last') => void
-  tabStop: string
+  tabStop: string | undefined
   setTabStop: (value: string) => void
   sync: () => void
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null)
+
+function tabIds(baseId: string, value: string) {
+  // ARIA ID reference lists split on whitespace. Escape literal '%' as well.
+  const key = value.replace(/[\s%]/g, encodeURIComponent)
+  return { tab: `${baseId}-tab-${key}`, panel: `${baseId}-panel-${key}` }
+}
 
 function useTabsContext(part: string): TabsContextValue {
   const ctx = useContext(TabsContext)
@@ -67,11 +73,11 @@ export function Tabs({
   children,
   ...props
 }: TabsProps) {
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '')
+  const [uncontrolled, setUncontrolled] = useState(defaultValue)
   const baseId = useId()
   const triggers = useRef(new Map<string, HTMLButtonElement>())
   const [, updateRegistry] = useState(0)
-  const [tabStop, setTabStop] = useState('')
+  const [tabStop, setTabStop] = useState<string>()
   const previousValue = useRef<string | undefined>(undefined)
 
   const isControlled = controlledValue !== undefined
@@ -93,22 +99,22 @@ export function Tabs({
   // Read committed DOM order, including keyed reordering and disabled updates.
   const enabledKeys = () =>
     [...triggers.current.entries()]
-      .filter(([, el]) => !el.matches(':disabled'))
+      .filter(([, el]) => !el.hidden && !el.matches(':disabled'))
       .sort(([, a], [, b]) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))
       .map(([key]) => key)
 
   const sync = () => {
     const keys = enabledKeys()
-    const selectedEnabled = keys.includes(value)
-    if (!isControlled && !selectedEnabled && value !== (keys[0] ?? '')) setUncontrolled(keys[0] ?? '')
+    const selectedEnabled = value !== undefined && keys.includes(value)
+    if (!isControlled && !selectedEnabled && value !== keys[0]) setUncontrolled(keys[0])
     const nextStop =
       previousValue.current !== value && selectedEnabled
         ? value
-        : keys.includes(tabStop)
+        : tabStop !== undefined && keys.includes(tabStop)
           ? tabStop
           : selectedEnabled
             ? value
-            : (keys[0] ?? '')
+            : keys[0]
     previousValue.current = value
     if (nextStop !== tabStop) setTabStop(nextStop)
   }
@@ -129,8 +135,9 @@ export function Tabs({
   const focusEdge = (edge: 'first' | 'last') => {
     const keys = enabledKeys()
     const nextKey = edge === 'first' ? keys[0] : keys[keys.length - 1]
-    const el = nextKey ? triggers.current.get(nextKey) : undefined
-    if (el && nextKey) {
+    if (nextKey === undefined) return
+    const el = triggers.current.get(nextKey)
+    if (el) {
       el.focus()
       setValue(nextKey)
     }
@@ -224,6 +231,7 @@ export function TabsTrigger({
     setTabStop,
     sync,
   } = useTabsContext('TabsTrigger')
+  const ids = tabIds(baseId, value)
   const selected = active === value
   const registerRef = useCallback((el: HTMLButtonElement | null) => register(value, el), [register, value])
   useEffect(sync)
@@ -258,18 +266,21 @@ export function TabsTrigger({
       {...props}
       type="button"
       role="tab"
-      id={`${baseId}-tab-${value}`}
+      id={ids.tab}
       aria-selected={selected}
-      aria-controls={`${baseId}-panel-${value}`}
-      tabIndex={!props.disabled && tabStop === value ? 0 : -1}
+      aria-controls={ids.panel}
+      tabIndex={!props.hidden && !props.disabled && tabStop === value ? 0 : -1}
+      style={props.hidden ? { ...props.style, display: 'none' } : props.style}
       ref={registerRef}
       onFocus={composeEventHandlers(onFocus, () => setTabStop(value))}
       onClick={composeEventHandlers(onClick, () => setValue(value))}
       onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       className={cn(
         'bui-reset',
-        'bui-press bui-inline-flex bui-items-center bui-gap-2 bui-border-3 bui-px-4 bui-py-2 bui-font-display bui-text-sm bui-font-semibold bui-uppercase bui-tracking-wide',
-        orientation === 'vertical' ? '-bui-me-[3px]' : '-bui-mb-[3px]',
+        'bui-press bui-inline-flex bui-items-center bui-gap-2 bui-border-3 bui-px-4 bui-py-2 bui-font-display bui-text-sm bui-font-semibold',
+        orientation === 'vertical'
+          ? '-bui-me-[var(--bui-border-width)]'
+          : '-bui-mb-[var(--bui-border-width)]',
         selected
           ? cn('bui-border-ink', solidColor[color])
           : 'bui-border-transparent bui-bg-transparent bui-text-ink-muted hover:bui-text-ink',
@@ -304,13 +315,14 @@ export function TabsContent({
   const { value: active, baseId } = useTabsContext('TabsContent')
   const selected = active === value
   if (!selected && !keepMounted) return null
+  const ids = tabIds(baseId, value)
 
   return (
     <div
       {...props}
       role="tabpanel"
-      id={`${baseId}-panel-${value}`}
-      aria-labelledby={`${baseId}-tab-${value}`}
+      id={ids.panel}
+      aria-labelledby={ids.tab}
       tabIndex={selected ? 0 : -1}
       hidden={!selected || hidden}
       style={selected ? style : { ...style, display: 'none' }}

@@ -33,8 +33,8 @@ export const textColor: Record<BauhausColor, string> = {
 
 /** Raw hex values, for SVG fills and inline styles. */
 export const hex: Record<BauhausColor, string> = {
-  red: '#E63329',
-  blue: '#21409A',
-  yellow: '#F4C20D',
-  ink: '#1C1C1C',
+  red: '#ED301C',
+  blue: '#123DCC',
+  yellow: '#FFCA00',
+  ink: '#141411',
 }

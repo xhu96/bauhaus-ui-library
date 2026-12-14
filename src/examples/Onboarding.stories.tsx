@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '0.2.0dev2 (package 0.2.0-dev.2 on Dev) is unpublished. npm currently installs 0.1.1. The installation Button example uses the published API; native form/reset behavior below requires the local preview. See Introduction for exact installation steps.',
+          'Try a Button, then submit and reset a native form with required fields and a Switch. See Introduction for installation instructions.',
       },
     },
   },

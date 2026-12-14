@@ -2,6 +2,7 @@ import { render, screen, act, fireEvent } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { Tooltip } from './Tooltip'
 import { Button } from './Button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 
 describe('Tooltip', () => {
   it('moves the accessible description between focused controls and preserves caller descriptions', () => {
@@ -50,15 +51,17 @@ describe('Tooltip', () => {
       const trigger = button.parentElement!
       if (handoff === 'hover-to-focus') {
         fireEvent.mouseEnter(trigger)
+        act(() => vi.advanceTimersByTime(100))
         fireEvent.focus(button)
         fireEvent.mouseLeave(trigger)
       } else {
         fireEvent.focus(button)
+        act(() => vi.advanceTimersByTime(100))
         fireEvent.mouseEnter(trigger)
         fireEvent.blur(button)
       }
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
-      act(() => vi.advanceTimersByTime(149))
+      act(() => vi.advanceTimersByTime(49))
       expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
       act(() => vi.advanceTimersByTime(1))
       expect(screen.getByRole('tooltip')).toHaveTextContent('Pending help')
@@ -141,6 +144,7 @@ describe('Tooltip', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.useRealTimers()
   })
 
@@ -199,6 +203,26 @@ describe('Tooltip', () => {
     expect(textSpan).toHaveAttribute('tabindex', '0')
   })
 
+  it.each([
+    <input type="hidden" />,
+    <button tabIndex={-1}>Skipped</button>,
+    <button hidden>Hidden</button>,
+    <span style={{ display: 'none' }}>
+      <button>Hidden by parent</button>
+    </span>,
+  ])('keeps a keyboard trigger when no child is tabbable', (child) => {
+    render(
+      <Tooltip content="Explanation" delay={0}>
+        Help{child}
+      </Tooltip>,
+    )
+    const trigger = screen.getByText('Help')
+    expect(trigger).toHaveAttribute('tabindex', '0')
+    fireEvent.focus(trigger)
+    act(() => vi.advanceTimersByTime(0))
+    expect(trigger).toHaveAccessibleDescription('Explanation')
+  })
+
   it('treats an anchor without href as non-focusable', () => {
     render(
       <Tooltip content="Information">
@@ -220,6 +244,24 @@ describe('Tooltip', () => {
 
     const button = screen.getByRole('button', { name: 'Focusable child' })
     expect(button.parentElement).not.toHaveAttribute('tabindex')
+  })
+
+  it('keeps just the button in the tab order when a retained tab panel is revealed', () => {
+    render(
+      <Tabs defaultValue="one">
+        <TabsList>
+          <TabsTrigger value="one">First</TabsTrigger>
+          <TabsTrigger value="two">Second</TabsTrigger>
+        </TabsList>
+        <TabsContent value="two" keepMounted>
+          <Tooltip content="Help">
+            <button>Details</button>
+          </Tooltip>
+        </TabsContent>
+      </Tabs>,
+    )
+    fireEvent.click(screen.getByRole('tab', { name: 'Second' }))
+    expect(screen.getByRole('button', { name: 'Details' }).parentElement).not.toHaveAttribute('tabindex')
   })
 
   it('makes non-focusable React elements focusable with tabIndex 0', () => {

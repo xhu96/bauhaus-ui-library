@@ -11,6 +11,7 @@ import { Switch } from '../components/Switch'
 import { Checkbox } from '../components/Checkbox'
 import { Radio, RadioGroup } from '../components/Radio'
 import { Alert } from '../components/Alert'
+import { artworkColors } from '../lib/artwork'
 
 let css: Root
 beforeAll(async () => {
@@ -106,6 +107,18 @@ function contrast(a: string, b: string) {
 }
 
 describe('distributed accessibility CSS', () => {
+  it('keeps the fixed artwork palette aligned with the default component tokens', () => {
+    const vars = declarations(document.documentElement)
+    for (const [name, value] of Object.entries(artworkColors)) {
+      const token = name === 'white' ? 'surface' : name
+      const channels = vars[`--bui-${token}`].split(' ').map(Number)
+      const color = channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+      expect(value.toLowerCase()).toBe(`#${color}`)
+    }
+    expect(vars['--bui-border-width']).toBe('2px')
+    expect(vars['--bui-shadow-offset']).toBe('0px')
+  })
+
   it.each(['light', 'dark'] as const)(
     'retains fixed shadow colors in %s and isolates them from host shadow variables',
     (theme) => {
@@ -119,10 +132,10 @@ describe('distributed accessibility CSS', () => {
       )
       const fixtures = container.querySelectorAll('span')
       for (const [index, expected] of [
-        '#e63329',
-        '#21409a',
-        '#1c1c1c',
-        theme === 'dark' ? 'rgb(243 239 230)' : 'rgb(28 28 28)',
+        '#ed301c',
+        '#123dcc',
+        '#141411',
+        theme === 'dark' ? 'rgb(247 245 237)' : 'rgb(20 20 17)',
       ].entries()) {
         const values = declarations(fixtures[index])
         const shadow = resolve(values['box-shadow'], values).toLowerCase()
@@ -233,12 +246,12 @@ describe('distributed accessibility CSS', () => {
     )
     const get = (id: string) => declarations(container.querySelector(`[data-testid="${id}"]`)!)
     expect(get('legacy')['--bui-paper']).toBe('22 20 18')
-    expect(get('light')['--bui-paper']).toBe('243 239 230')
+    expect(get('light')['--bui-paper']).toBe('247 245 237')
     expect(get('dark')['--bui-paper']).toBe('22 20 18')
-    expect(get('light')['--bui-blue-ink']).toBe('33 64 154')
+    expect(get('light')['--bui-blue-ink']).toBe('18 61 204')
     expect(get('dark')['--bui-blue-ink']).toBe('157 176 224')
     container.querySelector('[data-bui-theme="light"]')!.classList.add('dark')
-    expect(get('light')['--bui-paper']).toBe('243 239 230')
+    expect(get('light')['--bui-paper']).toBe('247 245 237')
   })
 
   it.each(['light', 'dark'])(
@@ -264,6 +277,7 @@ describe('distributed accessibility CSS', () => {
         for (const color of ['blue', 'red', 'yellow']) {
           expect(contrast(vars[`--bui-${color}-ink`], vars[surface])).toBeGreaterThanOrEqual(4.5)
         }
+        expect(contrast(vars['--bui-ink-muted'], vars[surface])).toBeGreaterThanOrEqual(4.5)
         expect(contrast(vars['--bui-focus'], vars[surface])).toBeGreaterThanOrEqual(3)
       }
       expect(vars.color).toContain('--bui-blue-ink')
@@ -319,7 +333,7 @@ describe('distributed accessibility CSS', () => {
     const scope = container.firstElementChild as HTMLElement
     const custom: Record<string, string> = {
       '--bui-font-display': 'serif',
-      '--bui-border-width': '2px',
+      '--bui-border-width': '3px',
       '--bui-radius': '5px',
       '--bui-shadow-offset': '8px',
       '--bui-motion-duration': '200ms',
@@ -330,12 +344,12 @@ describe('distributed accessibility CSS', () => {
     const button = screen.getByRole('button')
     const computed = declarations(button)
     expect(resolve(computed['font-family'], computed)).toBe('serif')
-    expect(resolve(computed['border-width'], computed)).toBe('2px')
+    expect(resolve(computed['border-width'], computed)).toBe('3px')
     expect(resolve(computed['border-radius'], computed)).toBe('5px')
     expect(resolve(computed['--tw-shadow'], computed)).toContain('8px 8px')
     expect(resolve(computed['transition-duration'], computed)).toBe('200ms')
     expect(resolve(computed['background-color'], computed)).toBe('rgb(20 40 100 / 1)')
-    expect(computed['--bui-blue-ink']).toBe('33 64 154')
+    expect(computed['--bui-blue-ink']).toBe('18 61 204')
     let hoverColor = ''
     css.walkRules((rule) => {
       if (rule.selector.includes(':hover') && button.matches(rule.selector.replace(/:hover/g, ''))) {

@@ -99,9 +99,9 @@ export const TogglesOnClick: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     const sw = await canvas.findByRole('switch')
-    await expect(sw).toHaveAttribute('aria-checked', 'false')
+    await expect(sw).not.toBeChecked()
     await userEvent.click(sw)
-    await expect(sw).toHaveAttribute('aria-checked', 'true')
+    await expect(sw).toBeChecked()
     await expect(args.onCheckedChange).toHaveBeenCalledWith(true)
   },
 }

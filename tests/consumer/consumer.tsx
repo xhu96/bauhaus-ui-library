@@ -1,3 +1,4 @@
+import 'bauhaus-ui-library/styles.css'
 import {
   Accordion,
   AccordionContent,

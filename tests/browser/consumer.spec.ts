@@ -192,7 +192,7 @@ for (const major of ['18', '19']) {
     }) => {
       const product = page.getByRole('region', { name: 'Product contracts', exact: true })
       const primary = product.getByRole('button', { name: 'Semantic save', exact: true })
-      await expect(primary).toHaveCSS('background-color', 'rgb(33, 64, 154)')
+      await expect(primary).toHaveCSS('background-color', 'rgb(18, 61, 204)')
       await expect(primary).toHaveCSS('color', 'rgb(255, 255, 255)')
       await expect(product.getByRole('button', { name: 'Semantic cancel', exact: true })).toHaveCSS(
         'box-shadow',

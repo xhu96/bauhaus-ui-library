@@ -22,6 +22,7 @@ describe('Navbar', () => {
 
     const activeLink = screen.getByRole('link', { name: 'Components' })
     expect(activeLink).toHaveAttribute('aria-current', 'page')
+    expect(activeLink).toHaveClass('bui-underline', 'bui-decoration-3')
 
     const regularLink = screen.getByRole('link', { name: 'Docs' })
     expect(regularLink).not.toHaveAttribute('aria-current')

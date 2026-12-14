@@ -1,55 +1,27 @@
-<svg viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="t d" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-  <title id="t">Bauhaus UI</title>
-  <desc id="d">A bold, geometric React component library inspired by the Bauhaus movement.</desc>
-
-  <rect x="0" y="0" width="1200" height="360" fill="#F3EFE6"/>
-  <rect x="6" y="6" width="1188" height="348" fill="none" stroke="#1C1C1C" stroke-width="8"/>
-
-  <!-- Wordmark + tagline -->
-  <rect x="70" y="80" width="40" height="40" fill="#1C1C1C"/>
-  <circle cx="142" cy="100" r="20" fill="#E63329"/>
-  <polygon points="192,77 214,121 170,121" fill="#21409A"/>
-  <g fill="#F4C20D">
-    <rect x="235" y="80" width="14" height="40"/>
-    <rect x="222" y="93" width="40" height="14"/>
-  </g>
-
-  <text x="68" y="208" font-size="82" font-weight="800" letter-spacing="-2" fill="#1C1C1C">BAUHAUS <tspan fill="#E63329">UI</tspan></text>
-  <text x="72" y="252" font-size="27" font-weight="500" fill="#3A3A38">29 geometric React components.</text>
-  <text x="72" y="296" font-size="17" font-weight="700" letter-spacing="3" fill="#6B6A66">MIT · TYPESCRIPT · TAILWIND · STORYBOOK</text>
-
-  <!-- Geometric collage (8 modular tiles) -->
-  <g>
-    <rect x="672" y="66" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="788" y="66" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="904" y="66" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="1020" y="66" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="672" y="182" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="788" y="182" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="904" y="182" width="116" height="116" fill="#FFFFFF"/>
-    <rect x="1020" y="182" width="116" height="116" fill="#FFFFFF"/>
-
-    <circle cx="730" cy="124" r="52" fill="#21409A"/>
-    <path d="M904 90 A92 92 0 0 0 812 182 L904 182 Z" fill="#E63329"/>
-    <polygon points="962,82 920,166 1004,166" fill="#F4C20D"/>
-    <circle cx="1078" cy="124" r="40" fill="none" stroke="#1C1C1C" stroke-width="16"/>
-
-    <path d="M684 282 A46 46 0 0 1 776 282 Z" fill="#E63329"/>
-    <g fill="#1C1C1C">
-      <circle cx="816" cy="210" r="7"/><circle cx="846" cy="210" r="7"/><circle cx="876" cy="210" r="7"/>
-      <circle cx="816" cy="240" r="7"/><circle cx="846" cy="240" r="7"/><circle cx="876" cy="240" r="7"/>
-      <circle cx="816" cy="270" r="7"/><circle cx="846" cy="270" r="7"/><circle cx="876" cy="270" r="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">Bauhaus UI</title>
+  <desc id="desc">30 React components in TypeScript. Red circle, blue square and yellow triangle.</desc>
+  <rect width="1200" height="330" fill="#F7F5ED"/>
+  <g fill="#141411">
+    <g transform="translate(48 72) scale(.66)">
+      <path d="M0 0h36v54H0z"/>
+      <g id="bowl">
+        <path d="M0 44h36v108H0z"/>
+        <path fill-rule="evenodd" d="M2 99a55 55 0 1 0 110 0 55 55 0 1 0-110 0M36 99a21 21 0 1 0 42 0 21 21 0 1 0-42 0"/>
+      </g>
+      <use href="#bowl" transform="translate(229 0) scale(-1 1)"/>
+      <path id="u" transform="translate(235 0)" d="M0 44h34v60a12 12 0 0 0 24 0V44h34v64a46 46 0 0 1-92 0Z"/>
+      <path d="M333 0h36v53q9-11 25-11c23 0 36 16 36 41v69h-36V93a12.5 12.5 0 0 0-25 0v59h-36Z"/>
+      <use href="#bowl" transform="translate(547 0) scale(-1 1)"/>
+      <use href="#u" x="318"/>
+      <path d="M723 54l-15 24q-13-9-23-9c-10 0-10 8 0 11l13 4q26 8 26 32c0 24-18 38-43 38q-19 0-34-12l15-25q13 10 25 10c11 0 11-9 1-12l-14-5q-25-8-25-31c0-22 18-37 41-37q19 0 33 12Z"/>
+      <use href="#u" x="536"/>
+      <path d="M871 44h34v108h-34Z"/>
+      <circle cx="888" cy="19" r="18"/>
     </g>
-    <polygon points="904,182 1020,182 904,298" fill="#21409A"/>
-    <path d="M1020 206 A92 92 0 0 0 1112 298 L1020 298 Z" fill="#21409A"/>
-
-    <rect x="672" y="66" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="788" y="66" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="904" y="66" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="1020" y="66" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="672" y="182" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="788" y="182" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="904" y="182" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
-    <rect x="1020" y="182" width="116" height="116" fill="none" stroke="#1C1C1C" stroke-opacity="0.16"/>
+    <text x="48" y="243" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500">30 React components in TypeScript</text>
   </g>
+  <circle cx="772" cy="167" r="76" fill="#ED301C"/>
+  <path d="M848 91h152v152H848z" fill="#123DCC"/>
+  <path d="M1000 243 1076 91l76 152Z" fill="#FFCA00"/>
 </svg>

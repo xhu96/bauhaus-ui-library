@@ -13,7 +13,6 @@ export function InstallationExample() {
   )
 }
 
-/** Preview-only native form behavior; install a locally packed 0.2.0-dev.2 build. */
 export function NativeFormExample() {
   const [message, setMessage] = useState('Ready')
   return (

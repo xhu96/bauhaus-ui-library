@@ -1,3 +1,4 @@
+import '@fontsource-variable/outfit'
 import React, { useEffect } from 'react'
 import type { Preview, Decorator } from '@storybook/react'
 import '../src/styles/demo.css'
@@ -14,7 +15,7 @@ const ThemeWrapper: React.FC<{ theme: string; children: React.ReactNode }> = ({ 
     <div
       className={theme === 'dark' ? 'dark' : ''}
       style={{
-        background: theme === 'dark' ? '#161412' : '#F3EFE6',
+        background: 'rgb(var(--bui-paper))',
         minHeight: '100vh',
         padding: '2rem',
       }}

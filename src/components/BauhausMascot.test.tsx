@@ -2,9 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { BauhausMascot } from './BauhausMascot'
 
-const poses = ['standing', 'working', 'running'] as const
+const poses = ['sitting', 'standing', 'working', 'running'] as const
 const expressions = ['curious', 'focused', 'happy', 'playful', 'proud', 'calm'] as const
 const viewBoxes = {
+  sitting: '0 0 520 520',
   standing: '0 0 760 520',
   working: '0 0 520 520',
   running: '0 0 760 340',
@@ -23,6 +24,25 @@ function reflectsHorizontally(unit: Element) {
 }
 
 describe('BauhausMascot', () => {
+  it.each(poses)('draws the %s pose, scene and portrait with inline SVG only', (pose) => {
+    const { container } = render(
+      <>
+        <BauhausMascot pose={pose} />
+        <BauhausMascot pose={pose} scene />
+        <BauhausMascot pose={pose} variant="portrait" />
+      </>,
+    )
+
+    expect(container.children).toHaveLength(3)
+    for (const artwork of container.children) {
+      expect(artwork).toBeInstanceOf(SVGSVGElement)
+      expect(artwork.querySelector('path, circle, ellipse, rect, line, polygon, polyline')).not.toBeNull()
+      expect(artwork.querySelector('image, feImage, foreignObject, script, [src]')).toBeNull()
+      // Local fragments (e.g. clip paths) are still part of the same SVG.
+      expect(artwork.outerHTML).not.toMatch(/href="(?!#)|url\((?!#)|data:image\//i)
+    }
+  })
+
   it('is decorative by default and exposes an image label when requested', () => {
     const { container, rerender } = render(<BauhausMascot />)
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
@@ -68,7 +88,7 @@ describe('BauhausMascot', () => {
     expect(dog).toContainElement(container.querySelector('[data-part="head-unit"]'))
   })
 
-  it('defaults to the curious expression', () => {
+  it('keeps the standing pose and curious expression as the component defaults', () => {
     const { container } = render(
       <>
         <BauhausMascot />
@@ -77,13 +97,14 @@ describe('BauhausMascot', () => {
     )
     const [defaultArtwork, explicitCuriousArtwork] = [...container.querySelectorAll('svg')]
 
+    expect(defaultArtwork).toHaveAttribute('data-bui-mascot', 'standing')
     expect(defaultArtwork).toHaveAttribute('data-bui-expression', 'curious')
     expect(defaultArtwork.querySelector('[data-part="expression"]')?.innerHTML).toBe(
       explicitCuriousArtwork.querySelector('[data-part="expression"]')?.innerHTML,
     )
   })
 
-  it('provides six distinct facial states without changing the canonical head geometry', () => {
+  it('gives each expression a distinct gaze without changing the canonical head geometry', () => {
     const { container } = render(
       <>
         {expressions.map((expression) => (
@@ -97,13 +118,22 @@ describe('BauhausMascot', () => {
 
     expect(artworks.map((artwork) => artwork.getAttribute('data-bui-expression'))).toEqual(expressions)
     expect(faces).toHaveLength(6)
-    expect(new Set(faces.map((face) => face.innerHTML)).size).toBe(6)
+    const gazes = faces.map((face) => face.querySelector('[data-part="eye"]')?.innerHTML)
+    expect(new Set(gazes).size).toBe(expressions.length)
     faces.forEach((face) => {
       expect(face.querySelector('[data-part="eye"]')).toBeInTheDocument()
       expect(face.querySelector('[data-part="mouth"]')).toBeInTheDocument()
     })
     expect(heads).toHaveLength(6)
     expect(new Set(heads.map(staticHeadGeometry)).size).toBe(1)
+  })
+
+  it.each(expressions)('draws matching eyes for the %s expression', (expression) => {
+    const { container } = render(<BauhausMascot variant="portrait" expression={expression} />)
+    const eyes = container.querySelectorAll('[data-part="eye"]')
+    expect(eyes).toHaveLength(2)
+    expect(eyes[0].getAttribute('transform')).not.toBe(eyes[1].getAttribute('transform'))
+    expect(eyes[0].innerHTML).toBe(eyes[1].innerHTML)
   })
 
   it.each(expressions)('shares exactly the same %s head across all full-body poses', (expression) => {
@@ -116,7 +146,7 @@ describe('BauhausMascot', () => {
     )
     const heads = [...container.querySelectorAll('[data-part="head-unit"]')]
 
-    expect(heads).toHaveLength(3)
+    expect(heads).toHaveLength(poses.length)
     expect(heads[0].querySelector('[data-part="head"]')).toBeInTheDocument()
     expect(new Set(heads.map((head) => head.innerHTML)).size).toBe(1)
   })
@@ -124,9 +154,11 @@ describe('BauhausMascot', () => {
   it.each(poses)('includes the %s scene only when requested', (pose) => {
     const { container, rerender } = render(<BauhausMascot pose={pose} scene={false} />)
     expect(container.querySelector('[data-part="scene"]')).not.toBeInTheDocument()
+    expect(container.querySelector('[data-part="cursor"]')).not.toBeInTheDocument()
 
     rerender(<BauhausMascot pose={pose} scene />)
     expect(container.querySelectorAll('[data-part="scene"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-part="cursor"]')).toHaveLength(pose === 'sitting' ? 1 : 0)
   })
 
   it.each(poses)('mirrors only the %s foreground and leaves scene geometry unchanged', (pose) => {
@@ -141,31 +173,28 @@ describe('BauhausMascot', () => {
       artwork.querySelector<SVGElement>('[data-part="scene"]'),
     )
     const units = [leftArtwork, rightArtwork].map((artwork) =>
-      artwork.querySelector<SVGElement>(
-        pose === 'working' ? '[data-part="foreground-unit"]' : '[data-part="dog-unit"]',
-      ),
+      artwork.querySelector<SVGElement>('[data-part="dog-unit"]'),
     )
-
     expect(scenes[0]?.innerHTML).toBe(scenes[1]?.innerHTML)
     scenes.forEach((scene, index) => {
       expect(scene).toBeInTheDocument()
       expect(scene).not.toHaveAttribute('transform')
       expect(units[index]).toBeInTheDocument()
       expect(units[index]).not.toContainElement(scene)
+      if (pose === 'sitting') {
+        expect(units[index]).toContainElement(
+          [leftArtwork, rightArtwork][index].querySelector('[data-part="cursor"]'),
+        )
+      }
       expect(units[index]).toContainElement(
         [leftArtwork, rightArtwork][index].querySelector('[data-part="head-unit"]'),
       )
       expect(units[index]).toContainElement(
         [leftArtwork, rightArtwork][index].querySelector('[data-part="body-unit"]'),
       )
-      if (pose === 'working') {
-        expect(units[index]).toContainElement(
-          [leftArtwork, rightArtwork][index].querySelector('[data-part="desk"]'),
-        )
-      }
     })
-    expect(reflectsHorizontally(units[0]!)).toBe(pose !== 'standing')
-    expect(reflectsHorizontally(units[1]!)).toBe(pose === 'standing')
+    expect(reflectsHorizontally(units[0]!)).toBe(true)
+    expect(reflectsHorizontally(units[1]!)).toBe(false)
   })
 
   it.each(poses)('keeps %s default artwork explicitly right-facing', (pose) => {
@@ -195,6 +224,7 @@ describe('BauhausMascot', () => {
       expect(artwork.querySelector('[data-part="body-unit"]')).not.toBeInTheDocument()
       expect(artwork.querySelector('[data-part="dog-unit"]')).not.toBeInTheDocument()
       expect(artwork.querySelector('[data-part="scene"]')).not.toBeInTheDocument()
+      expect(artwork.querySelector('[data-part="cursor"]')).not.toBeInTheDocument()
       expect(portraits[index]).toContainElement(artwork.querySelector('[data-part="head-unit"]'))
     })
     expect(portraits[0]?.getAttribute('transform')).not.toBe(portraits[1]?.getAttribute('transform'))

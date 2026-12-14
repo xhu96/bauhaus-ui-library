@@ -1,17 +1,9 @@
 import { type CSSProperties, type HTMLAttributes } from 'react'
+import { artworkColors } from '@/lib/artwork'
 import { cn } from '@/lib/utils'
 import './HeroBoard.css'
 
-type ColorKey = 'red' | 'blue' | 'yellow' | 'ink' | 'paper' | 'white'
-
-const C: Record<ColorKey, string> = {
-  red: '#E63329',
-  blue: '#21409A',
-  yellow: '#F4C20D',
-  ink: '#1C1C1C',
-  paper: '#F3EFE6',
-  white: '#FFFFFF',
-}
+type ColorKey = keyof typeof artworkColors
 
 interface TileDef {
   cls: string
@@ -49,14 +41,14 @@ const TILES: TileDef[] = [
 ]
 
 function tileStyle(t: TileDef): CSSProperties {
-  const s: Record<string, string> = { '--bg': C[t.bg], '--fg': C[t.fg] }
-  if (t.fg2) s['--fg2'] = C[t.fg2]
+  const s: Record<string, string> = { '--bg': artworkColors[t.bg], '--fg': artworkColors[t.fg] }
+  if (t.fg2) s['--fg2'] = artworkColors[t.fg2]
   return s as CSSProperties
 }
 
 /**
  * The signature hero board: a fixed, hand-composed 5x4 Neo-Bauhaus grid.
- * Decorative (aria-hidden); wrap it in the project's bordered/hard-shadow frame.
+ * Decorative and hidden from assistive technology.
  */
 export function HeroBoard({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (

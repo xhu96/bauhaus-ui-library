@@ -1,0 +1,67 @@
+.bau-anatomy {
+  display: grid;
+  grid-template-columns: 3fr 7fr;
+  gap: var(--bau-gap);
+  align-items: center;
+}
+.bau-measurements {
+  display: block;
+  width: 93%;
+  margin: 0.5rem auto 0;
+}
+.bau-parts {
+  display: grid;
+  grid-template-columns: 20% 1fr 21%;
+  align-items: stretch;
+}
+.bau-leaders {
+  grid-area: 1 / 1 / 2 / -1;
+  width: 100%;
+  align-self: center;
+}
+.bau-parts dl {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  align-items: center;
+  font-size: clamp(0.813rem, 1.34vw, 1.25rem);
+  line-height: 1.22;
+  margin: 0;
+}
+.bau-parts dl:last-child {
+  grid-column: 3;
+}
+.bau-parts dt {
+  font-weight: 650;
+  text-transform: uppercase;
+}
+.bau-parts dd {
+  margin: 0;
+}
+@media (max-width: 880px) {
+  .bau-anatomy {
+    grid-template-columns: 1fr 1.35fr;
+  }
+  .bau-parts {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .bau-parts dl {
+    row-gap: 0.7rem;
+    font-size: 0.875rem;
+  }
+  .bau-parts dl:last-child {
+    grid-column: 2;
+  }
+  .bau-leaders {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .bau-anatomy {
+    grid-template-columns: 1fr;
+  }
+  .bau-measurements {
+    width: min(96%, 20rem);
+  }
+}

@@ -1,12 +1,10 @@
-name: Prepare verified two-site Pages artifact
+name: Build GitHub Pages
 
-# Preparation is manual while remote main still has a competing legacy workflow.
-# Publication requires explicit dispatch + the repository's github-pages environment.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish only after remote main legacy deployment has been disabled/replaced
+        description: Deploy the verified site to GitHub Pages
         type: boolean
         default: false
 
@@ -28,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          path: dev
+          path: release
       - name: Frozen published 0.1.1 source
         uses: actions/checkout@v4
         with:
@@ -49,11 +47,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: verified-build-${{ github.sha }}
-          path: dev
-      - name: Assemble exact verified development build and frozen legacy build
+          path: release
+      - name: Assemble exact verified release build and frozen legacy build
         run: |
-          test "$(git -C dev rev-parse HEAD)" = "${{ github.sha }}"
-          node dev/scripts/assemble-pages.mjs --legacy legacy --dev dev --sha "${{ github.sha }}" --output pages-output
+          test "$(git -C release rev-parse HEAD)" = "${{ github.sha }}"
+          node release/scripts/assemble-pages.mjs --legacy legacy --release release --sha "${{ github.sha }}" --output pages-output
       - name: Retain immutable rollback artifact
         uses: actions/upload-artifact@v4
         with:

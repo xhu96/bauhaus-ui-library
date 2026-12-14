@@ -6,6 +6,22 @@ import { FormField } from './FormField'
 import { expectProviderError } from '../test/expectProviderError'
 
 describe('Radio and RadioGroup', () => {
+  it('uses the group name for native validation and submission even when a child has its own name', async () => {
+    render(
+      <form aria-label="Subscription">
+        <RadioGroup name="plan" required>
+          <Radio value="basic" label="Basic" />
+          <Radio value="pro" label="Pro" name="other" />
+        </RadioGroup>
+      </form>,
+    )
+    const form = screen.getByRole<HTMLFormElement>('form')
+    expect(form.checkValidity()).toBe(false)
+    await userEvent.click(screen.getByRole('radio', { name: 'Pro' }))
+    expect(form.checkValidity()).toBe(true)
+    expect([...new FormData(form)]).toEqual([['plan', 'pro']])
+  })
+
   it('manages selection in uncontrolled mode', async () => {
     const user = userEvent.setup()
     const handleValueChange = vi.fn()

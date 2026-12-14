@@ -52,6 +52,12 @@
 
 @tailwind utilities;
 
+/* An explicit Card shadow remains visible even with a flat theme. */
+.bui-card-raised {
+  --bui-card-lift: max(3px, var(--bui-shadow-offset));
+  box-shadow: var(--bui-card-lift) var(--bui-card-lift) 0 rgb(var(--bui-ink));
+}
+
 /* Focus ring: geometric, high-contrast, matches the Bauhaus look. */
 :where(.bui-press, .bui-reset):focus-visible {
   outline: 3px solid rgb(var(--bui-focus));
@@ -59,12 +65,14 @@
 }
 
 @layer utilities {
-  /* Hard offset shadow that flips into the ink color on hover/active. */
+  /* Shared interaction timing. Shadow offset defaults to zero. */
   .bui-press {
-    @apply bui-transition-all bui-duration-100 bui-ease-out;
+    @apply bui-duration-100 bui-ease-out;
+    transition-property: background-color, color, border-color, box-shadow, transform;
+    cursor: pointer;
   }
   .bui-press-hard {
-    @apply bui-shadow-hard hover:-bui-translate-x-[1px] hover:-bui-translate-y-[1px] hover:bui-shadow-hard-lg active:bui-translate-x-[2px] active:bui-translate-y-[2px] active:bui-shadow-none;
+    @apply bui-shadow-hard active:bui-translate-y-[1px] active:bui-shadow-none;
   }
 
   /* Bauhaus dot-grid background. */
@@ -106,5 +114,54 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Keep the native range hit target and keyboard behavior. Forced-colors users
+   get the platform slider, including its own high-contrast track and thumb. */
+@media (forced-colors: none) {
+  .bui-slider input[type='range'] {
+    appearance: none;
+    background: transparent;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .bui-slider input::-webkit-slider-runnable-track {
+    height: var(--bui-track, 9px);
+    box-shadow: 0 0 0 1px rgb(var(--bui-ink));
+    background: currentColor;
+    border-radius: 999px;
+  }
+  .bui-slider input::-moz-range-track {
+    height: var(--bui-track, 9px);
+    box-shadow: 0 0 0 1px rgb(var(--bui-ink));
+    background: currentColor;
+    border-radius: 999px;
+  }
+  .bui-slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--bui-thumb, 22px);
+    height: var(--bui-thumb, 22px);
+    margin-top: calc((var(--bui-track, 9px) - var(--bui-thumb, 22px)) / 2);
+    box-shadow: 0 0 0 2px rgb(var(--bui-paper));
+    background: rgb(var(--bui-ink));
+    border-radius: 50%;
+  }
+  .bui-slider input::-moz-range-thumb {
+    width: var(--bui-thumb, 22px);
+    height: var(--bui-thumb, 22px);
+    box-shadow: 0 0 0 2px rgb(var(--bui-paper));
+    background: rgb(var(--bui-ink));
+    border: 0;
+    border-radius: 50%;
+  }
+}
+
+@media (forced-colors: active) {
+  .bui-reset[role='switch'] + span > span,
+  .bui-reset[type='radio'] + span > span {
+    forced-color-adjust: none;
+    background: CanvasText;
   }
 }

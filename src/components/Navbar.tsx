@@ -94,7 +94,7 @@ export function NavbarLink({ href, active = false, className, children, ...props
         'bui-reset',
         'bui-press bui-max-w-full bui-min-w-0 [overflow-wrap:anywhere] bui-font-display bui-text-sm bui-font-semibold bui-uppercase bui-tracking-wide',
         active
-          ? 'bui-text-ink bui-underline decoration-3 bui-underline-offset-4'
+          ? 'bui-text-ink bui-underline bui-decoration-3 bui-underline-offset-4'
           : 'bui-text-ink-muted hover:bui-text-ink',
         className,
       )}

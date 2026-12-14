@@ -21,8 +21,8 @@ export default {
           muted: 'rgb(var(--bui-ink-muted) / <alpha-value>)',
         },
         // Fixed neutrals that never flip — for text on colored fills.
-        coal: '#1C1C1C',
-        chalk: '#F3EFE6',
+        coal: '#141411',
+        chalk: '#F7F5ED',
         // Bauhaus primaries — each with a darker (hover/active) and lighter (tint) step.
         bred: {
           DEFAULT: 'rgb(var(--bui-red) / <alpha-value>)',
@@ -66,11 +66,11 @@ export default {
           'calc(var(--bui-shadow-offset) * 0.5) calc(var(--bui-shadow-offset) * 0.5) 0 0 rgb(var(--bui-ink))',
         'hard-lg':
           'calc(var(--bui-shadow-offset) * 1.5) calc(var(--bui-shadow-offset) * 1.5) 0 0 rgb(var(--bui-ink))',
-        'hard-red': '4px 4px 0 0 #E63329',
-        'hard-blue': '4px 4px 0 0 #21409A',
+        'hard-red': '4px 4px 0 0 #ED301C',
+        'hard-blue': '4px 4px 0 0 #123DCC',
         // Fixed ink (never flips) — for framing the fixed-colour graphic blocks.
-        'hard-coal': '4px 4px 0 0 #1C1C1C',
-        'hard-coal-lg': '6px 6px 0 0 #1C1C1C',
+        'hard-coal': '4px 4px 0 0 #141411',
+        'hard-coal-lg': '6px 6px 0 0 #141411',
       },
       transitionDuration: {
         DEFAULT: 'calc(var(--bui-motion-duration) * 1.5)',

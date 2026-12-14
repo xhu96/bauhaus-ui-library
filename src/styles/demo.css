@@ -18,3 +18,35 @@ h3,
 h4 {
   @apply bui-font-display bui-font-bold bui-tracking-tight;
 }
+
+/* Only the two large examples react. Leave the reusable illustration still. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.bau-hero, .plate)
+    :is([data-bui-mascot='standing'], [data-bui-mascot='sitting']):hover
+    [data-part='tail'] {
+    transform-box: fill-box;
+    transform-origin: 83% 83%;
+    animation: bau-wag 680ms ease-in-out;
+  }
+  :is(.bau-hero, .plate) [data-bui-mascot='sitting']:hover [data-part='head'] {
+    transform-box: fill-box;
+    transform-origin: 48% 88%;
+    animation: bau-listen 1.1s ease-in-out;
+  }
+}
+@keyframes bau-wag {
+  20%,
+  60% {
+    transform: rotate(-7deg);
+  }
+  40%,
+  80% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes bau-listen {
+  22%,
+  58% {
+    transform: rotate(8deg);
+  }
+}

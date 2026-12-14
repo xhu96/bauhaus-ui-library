@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bauhaus UI">
-  <rect width="64" height="64" fill="#F3EFE6"/>
-  <rect x="8" y="8" width="20" height="20" fill="#1C1C1C"/>
-  <circle cx="46" cy="18" r="10" fill="#E63329"/>
-  <polygon points="18,36 28,56 8,56" fill="#21409A"/>
-  <g fill="#F4C20D">
-    <rect x="42" y="36" width="8" height="20"/>
-    <rect x="36" y="42" width="20" height="8"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <circle cx="13" cy="13" r="12" fill="#ed301c"/>
+  <path fill="#123dcc" d="M1 25h23v23H1Z"/>
+  <path fill="#ffca00" d="M24 48 36 24l12 24Z"/>
 </svg>

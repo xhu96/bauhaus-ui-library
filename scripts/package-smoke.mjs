@@ -38,19 +38,13 @@ try {
     'dist/index.d.ts',
     'dist/index.d.cts',
     'dist/style.css',
+    'dist/style.css.d.ts',
+    'dist/THIRD_PARTY_NOTICES.txt',
+    'package.json',
+    'README.md',
+    'LICENSE',
   ])
-  for (const path of allowed)
-    if (!path.endsWith('.d.cts'))
-      assert(
-        files.some((file) => file.path === path),
-        `Missing ${path}`,
-      )
-  for (const { path } of files)
-    assert(!path.startsWith('dist/') || allowed.has(path), `Unexpected package artifact ${path}`)
-  assert(
-    !files.some(({ path }) => /dist-site|storybook-static|src\/|tests\//.test(path)),
-    'Site/source leakage',
-  )
+  assert.deepEqual(new Set(files.map(({ path }) => path)), allowed, 'Unexpected or missing package files')
 
   for (const major of versions) {
     assert(['18', '19'].includes(major))
@@ -98,11 +92,11 @@ try {
       include: ['consumer.tsx', 'consumer.cts'],
     })
     if (!args.includes('--next-only')) {
-      for (const compiler of ['ts55', 'ts59'])
-        run(process.execPath, [`node_modules/${compiler}/bin/tsc`, '-p', 'tsconfig.json'], fixture)
-      assert(
-        files.some((file) => file.path === 'dist/index.d.cts'),
-        'Missing CJS declarations',
+      run(process.execPath, ['node_modules/ts55/bin/tsc', '-p', 'tsconfig.json'], fixture)
+      run(
+        process.execPath,
+        ['node_modules/ts59/bin/tsc', '-p', 'tsconfig.json', '--noUncheckedSideEffectImports'],
+        fixture,
       )
     }
     const css = readFileSync(join(fixture, 'node_modules/bauhaus-ui-library/dist/style.css'), 'utf8')

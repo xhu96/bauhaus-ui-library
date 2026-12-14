@@ -2,24 +2,20 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title="Introduction" />
 
-# Bauhaus UI — 0.2.0dev2
+# Bauhaus UI
 
-**0.2.0dev2 is unpublished. npm currently installs 0.1.1.** The workspace package version
-is `0.2.0-dev.2` on the `Dev` branch; these Storybook 10 docs describe that development
-preview. Bau and the native form improvements below are not available from the published 0.1.1 package.
+Build React interfaces with 30 component families, geometric shapes and light and dark themes.
+Use the sidebar to explore component props and try the examples.
 
-React and ReactDOM peers remain `^18.0.0 || ^19.0.0`, consumer Node remains `>=20`,
-and the package supplies ESM, CJS and UMD. Build tooling requires Node 20.19+ or 22.12+;
-CI builds on Node 24. React 19 does not ship upstream UMD runtimes: prefer ESM or supply
-compatible React/ReactDOM globals yourself when using the library's UMD artifact.
+## Installation
 
-## Install published 0.1.1
+Install the GitHub release with Node.js 20 or later. Use matching versions of React and React DOM (18 or 19).
 
 ```bash
-npm install bauhaus-ui-library@0.1.1
+npm install https://github.com/xhu96/bauhaus-ui-library/releases/download/v0.2.0/bauhaus-ui-library-0.2.0.tgz
 ```
 
-This basic Button API works with published 0.1.1:
+Import the stylesheet once at the root of your app. The package includes the compiled CSS.
 
 ```tsx
 import { Button } from 'bauhaus-ui-library'
@@ -30,24 +26,11 @@ export function App() {
 }
 ```
 
-## Install the unpublished local preview
+Try the <a href="./?path=/docs/examples-onboarding--docs" target="_top">Button and native form examples</a>
+to see required fields, Switch values, submission and reset.
 
-From a checkout of the `Dev` branch:
-
-```bash
-npm ci
-npm pack
-# In your consumer app, use your actual absolute path:
-npm install /absolute/path/to/bauhaus-ui-library-0.2.0-dev.2.tgz
-```
-
-Packing builds a local tarball; it does not publish a release. Import `styles.css` once.
-Consumers need neither Tailwind nor this site's demo stylesheet.
-
-Try the <a href="./?path=/docs/examples-onboarding--docs" target="_top">installation and native-form examples</a>.
-Both have interaction tests; the native form demonstrates required validation, submission,
-Switch form values, and reset using the local preview. Their checked-out source is
-`src/examples/Onboarding.tsx` and tests are `src/examples/Onboarding.test.tsx`.
+The package includes ESM, CommonJS and UMD builds. For UMD, supply compatible React and ReactDOM
+globals. React 19 apps can use the ESM build directly.
 
 ## Themes and local portals
 
@@ -89,33 +72,32 @@ portals are unsupported. Tooltip content is descriptive and non-interactive.
 
 ## Fonts
 
-Fonts are optional and the library stylesheet makes no network font requests. Space Grotesk
-falls back to Archivo/Arial, Archivo to Helvetica Neue/Arial, and Space Mono to the system
-monospace. Self-host licensed files with `@font-face` and set `--bui-font-display`,
-`--bui-font-sans`, and `--bui-font-mono`, or use your existing application fonts. The showcase
-separately opts into Google Fonts.
+The showcase loads Outfit Variable locally. The package stylesheet makes no network font
+requests. Display and body text fall back to Helvetica Neue or Arial. Code uses the system
+monospace font. Set `--bui-font-display`, `--bui-font-sans` and `--bui-font-mono` to use
+your own typefaces.
 
 ## Migration and support limits
 
 `Switch` now forwards a native `HTMLInputElement` ref instead of an `HTMLButtonElement`.
-Update ref types and private DOM assumptions. `Progress` forwards its ref and DOM props to
+Update ref types and private DOM assumptions. Use a string for single Accordion values and a string array for multiple selections. `Progress` forwards its ref and DOM props to
 the actual `role="progressbar"` element, not the label/layout wrapper. Native uncontrolled
 form reset restores defaults; controlled inputs require the caller to reset state.
 
 Packed fixtures test React 18.3.1 and 19.2.4 with real rendering, SSR, native forms and
 overlays. Automated tests and axe scans do not certify every browser, screen reader,
 forced-color mode or OS preference. Consult the local `docs/release-verification.md` for
-the exact executed scope and `docs/compatibility.md` for RHF, Next.js and portal examples.
+verification steps and `docs/compatibility.md` for RHF, Next.js and portal examples.
 Pre-1.0 minor versions may contain documented API, DOM or ref changes.
 
 ## Product examples
 
 <a href="./?path=/docs/examples-settings--docs" target="_top">Workspace Settings</a> composes a
 complete Profile/Notifications/Team flow: async load/save, field validation, retry without losing
-edits, unsaved-change confirmation, search and empty states. The standalone preview is available
+edits, unsaved-change confirmation, search and empty states. Try the standalone version
 at <a href="../examples/settings/" target="_top">the Settings example</a>.
 
-The local preview adds optional Button `intent="primary|secondary|destructive"`, inherited
+Version 0.2.0 adds optional Button `intent="primary|secondary|destructive"`, inherited
 `data-bui-density="compact|comfortable"`, and `keepMounted` on TabsContent/AccordionContent.
 Existing defaults stay compatible. Retained panels keep their effects running; API adapters should
 honor AbortSignal. The standalone example stores demo settings in versioned browser storage.
@@ -131,7 +113,7 @@ honor AbortSignal. The standalone example stores demo settings in versioned brow
 
 ## Navigation
 
-- <a href="../" target="_top">Preview landing page</a>
-- <a href="../bau/" target="_top">Bau preview</a>
-- [Published 0.1.1 npm package](https://www.npmjs.com/package/bauhaus-ui-library/v/0.1.1)
-- [Development source](https://github.com/xhu96/bauhaus-ui-library/tree/Dev)
+- <a href="../" target="_top">Component gallery</a>
+- <a href="../bau/" target="_top">Meet Bau</a>
+- [Download 0.2.0](https://github.com/xhu96/bauhaus-ui-library/releases/tag/v0.2.0)
+- [Source code](https://github.com/xhu96/bauhaus-ui-library)

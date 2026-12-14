@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { tabbable } from 'tabbable'
 import { cn } from '@/lib/utils'
 import { useActiveDialog } from './dialogLayers'
 
@@ -16,10 +17,18 @@ export interface TooltipProps {
   portalContainer?: HTMLElement | null
 }
 
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[contenteditable="true"],[tabindex]:not([tabindex="-1"])'
-
 const usePortalLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
+
+// A retained tab panel can be hidden when its tooltip mounts. Check display
+// only inside the trigger so revealing the panel won't add a second tab stop.
+function firstControl(trigger: HTMLElement) {
+  return tabbable(trigger, { displayCheck: 'none' }).find((control) => {
+    for (let node: Element | null = control; node && node !== trigger; node = node.parentElement) {
+      if (node.hasAttribute('hidden') || getComputedStyle(node).display === 'none') return false
+    }
+    return true
+  })
+}
 
 /** Hoverable descriptive tooltip, with Escape dismissal and viewport collision handling. */
 export function Tooltip({ content, children, side = 'top', delay = 150, portalContainer }: TooltipProps) {
@@ -30,7 +39,7 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const triggerRef = useRef<HTMLSpanElement>(null)
   const tooltipRef = useRef<HTMLSpanElement>(null)
-  const interaction = useRef({ trigger: false, tooltip: false, focus: false, dismissed: false })
+  const interaction = useRef({ trigger: false, tooltip: false, focus: false })
   const id = useId()
   const active = useActiveDialog()
 
@@ -40,14 +49,17 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
     if (active && !active.contains(triggerRef.current)) {
       clearTimeout(timer.current)
       setOpen(false)
-      interaction.current = { trigger: false, tooltip: false, focus: false, dismissed: false }
+      interaction.current = { trigger: false, tooltip: false, focus: false }
     }
   }, [active])
 
   usePortalLayoutEffect(() => {
-    const firstTarget = triggerRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? null
-    const target =
-      focusedTrigger && triggerRef.current?.contains(focusedTrigger) ? focusedTrigger : firstTarget
+    const trigger = triggerRef.current
+    // A nested dialog makes every control in its parent temporarily inert.
+    // Preserve our tab stop policy until the parent becomes active again.
+    if (!trigger || (active && !active.contains(trigger))) return
+    const firstTarget = firstControl(trigger)
+    const target = focusedTrigger && trigger.contains(focusedTrigger) ? focusedTrigger : firstTarget
     setWrapperFocusable(!firstTarget)
     if (!target || !open) return
     const descriptions = target.getAttribute('aria-describedby')?.split(/\s+/).filter(Boolean) ?? []
@@ -63,7 +75,7 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
       if (remaining.length) target.setAttribute('aria-describedby', remaining.join(' '))
       else target.removeAttribute('aria-describedby')
     }
-  }, [children, focusedTrigger, id, open])
+  }, [active, children, focusedTrigger, id, open])
 
   usePortalLayoutEffect(() => {
     if (!open) return
@@ -120,7 +132,6 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
       event.preventDefault()
       event.stopPropagation()
       clearTimeout(timer.current)
-      interaction.current.dismissed = true
       interaction.current.tooltip = false
       setOpen(false)
     }
@@ -132,23 +143,20 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
 
   const enter = (kind: 'trigger' | 'tooltip' | 'focus') => {
     const state = interaction.current
-    if (!state.trigger && !state.tooltip && !state.focus) state.dismissed = false
+    // A handoff between pointer and focus belongs to the same interaction.
+    // Keep its opening deadline or Escape dismissal until every trigger leaves.
+    const ongoing = state.trigger || state.tooltip || state.focus
     state[kind] = true
+    if (ongoing) return
     clearTimeout(timer.current)
-    if (!state.dismissed && !open) timer.current = setTimeout(() => setOpen(true), Math.max(0, delay))
+    if (!open) timer.current = setTimeout(() => setOpen(true), Math.max(0, delay))
   }
   const leave = (kind: 'trigger' | 'tooltip' | 'focus') => {
     const state = interaction.current
     state[kind] = false
     if (state.trigger || state.tooltip || state.focus) return
     clearTimeout(timer.current)
-    timer.current = setTimeout(
-      () => {
-        setOpen(false)
-        state.dismissed = false
-      },
-      kind === 'focus' ? 0 : 150,
-    )
+    timer.current = setTimeout(() => setOpen(false), kind === 'focus' ? 0 : 150)
   }
 
   return (
@@ -184,7 +192,7 @@ export function Tooltip({ content, children, side = 'top', delay = 150, portalCo
             style={{ ...position, maxWidth: 'min(20rem, calc(100vw - 1rem))' }}
             className={cn(
               'bui-reset',
-              'bui-fixed bui-z-[70] bui-w-max bui-border-3 bui-border-ink bui-bg-ink bui-px-2.5 bui-py-1.5',
+              'bui-fixed bui-z-[70] bui-w-max [overflow-wrap:anywhere] bui-border-3 bui-border-ink bui-bg-ink bui-px-2.5 bui-py-1.5',
               'bui-font-display bui-text-xs bui-font-semibold bui-leading-snug bui-text-paper bui-shadow-hard-sm',
             )}
           >

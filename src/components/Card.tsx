@@ -12,7 +12,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
-  { shadow = true, accent, surface = 'white', className, style, children, ...props },
+  { shadow, accent, surface = 'white', className, style, children, ...props },
   ref,
 ) {
   return (
@@ -22,7 +22,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
         'bui-reset',
         'bui-border-3 bui-border-ink',
         surface === 'white' ? 'bui-bg-surface' : 'bui-bg-paper',
-        shadow && 'bui-shadow-hard',
+        shadow !== false && 'bui-shadow-hard',
+        shadow && 'bui-card-raised',
         className,
       )}
       style={{

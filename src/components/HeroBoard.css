@@ -4,8 +4,8 @@
 .hb {
   /* Tile colours are passed per-tile as inline --bg/--fg/--fg2 (hex from HeroBoard.tsx).
      Only these structural tokens are referenced by the rules below. */
-  --ink: #1c1c1c;
-  --paper: #f3efe6;
+  --ink: #141411;
+  --paper: #f7f5ed;
   --stroke: 14px;
   width: 100%;
 }

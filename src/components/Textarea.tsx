@@ -7,7 +7,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 /**
- * Thick-bordered multiline text input. Bauhaus styling: 3px ink border,
+ * Multiline text input with an ink border,
  * sharp corners, vertical resize.
  */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(

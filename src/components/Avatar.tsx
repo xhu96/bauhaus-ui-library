@@ -27,7 +27,7 @@ function initials(name?: string): string {
 
 /**
  * User avatar. Failed images fall back to named initials on a colored tile;
- * changing `src` starts a fresh attempt. Thick ink border, square or circle.
+ * changing `src` starts a fresh attempt. Ink border, square or circle.
  */
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   { src, name, size = 'md', shape = 'square', color = 'blue', className, style, ...props },

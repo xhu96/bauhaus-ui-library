@@ -22,6 +22,31 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('dialog hardening', () => {
+  it.each([Modal, Drawer])('respects autoFocus and returns focus to the trigger on Escape', (Dialog) => {
+    function Example() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Edit</button>
+          <Dialog open={open} title="Editor" onClose={() => setOpen(false)}>
+            <input aria-label="Title" autoFocus />
+          </Dialog>
+        </>
+      )
+    }
+    render(
+      <StrictMode>
+        <Example />
+      </StrictMode>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Edit' })
+    trigger.focus()
+    fireEvent.click(trigger)
+    expect(screen.getByRole('textbox')).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(trigger).toHaveFocus()
+  })
+
   it.each([Modal, Drawer])('warns clearly for an unnamed dialog in development', (Component) => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     render(<Component open onClose={() => {}} />)
@@ -162,6 +187,29 @@ describe('dialog hardening', () => {
       document.activeElement as HTMLElement,
     )
     expect(document.body.style.overflow).toBe('hidden')
+  })
+
+  it('tabs directly to a tooltip button when a nested drawer restores its parent modal', () => {
+    function Example() {
+      const [nested, setNested] = useState(false)
+      return (
+        <Modal open title="Parent" onClose={() => {}}>
+          <button onClick={() => setNested(true)}>Launch</button>
+          <Tooltip content="Help">
+            <button>Details</button>
+          </Tooltip>
+          <Drawer open={nested} title="Child" onClose={() => setNested(false)} />
+        </Modal>
+      )
+    }
+    render(<Example />)
+    const trigger = screen.getByRole('button', { name: 'Launch' })
+    trigger.focus()
+    fireEvent.click(trigger)
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Child' }), { key: 'Escape' })
+    expect(trigger).toHaveFocus()
+    fireEvent.keyDown(trigger, { key: 'Tab' })
+    expect(screen.getByRole('button', { name: 'Details' })).toHaveFocus()
   })
 
   it('places toast dismiss actions inside the active dialog and moves them back after close', () => {

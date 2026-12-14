@@ -3,22 +3,22 @@
    Fonts, border width, radius, shadow offset and motion duration feed existing
    prefixed utilities. Circle radii and deliberate decorative palettes stay fixed. */
 :root {
-  --bui-font-sans: Archivo, 'Helvetica Neue', Arial, sans-serif;
-  --bui-font-display: 'Space Grotesk', Archivo, Arial, sans-serif;
-  --bui-font-mono: 'Space Mono', ui-monospace, monospace;
-  --bui-border-width: 3px;
+  --bui-font-sans: 'Outfit Variable', Outfit, 'Helvetica Neue', Arial, sans-serif;
+  --bui-font-display: 'Outfit Variable', Outfit, 'Helvetica Neue', Arial, sans-serif;
+  --bui-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --bui-border-width: 2px;
   --bui-radius: 0px;
-  --bui-shadow-offset: 4px;
+  --bui-shadow-offset: 0px;
   --bui-motion-duration: 100ms;
 
   /* Fill colors are independent of foreground/focus semantics. */
-  --bui-red: 230 51 41;
+  --bui-red: 237 48 28;
   --bui-red-dark: 184 30 22;
   --bui-red-light: 245 169 163;
-  --bui-blue: 33 64 154;
+  --bui-blue: 18 61 204;
   --bui-blue-dark: 21 44 112;
   --bui-blue-light: 157 176 224;
-  --bui-yellow: 244 194 13;
+  --bui-yellow: 255 202 0;
   --bui-yellow-dark: 201 154 0;
   --bui-yellow-light: 251 227 137;
 }
@@ -27,17 +27,17 @@
    light attribute wins over a legacy .dark on the same element. */
 :root,
 [data-bui-theme='light'] {
-  --bui-paper: 243 239 230; /* #F3EFE6 page */
+  --bui-paper: 247 245 237; /* #F7F5ED page */
   --bui-paper-dark: 231 225 211; /* #E7E1D3 */
   --bui-surface: 255 255 255; /* card / control surface */
-  --bui-ink: 28 28 28; /* #1C1C1C text, borders, shadows */
+  --bui-ink: 20 20 17; /* #141411 text, borders, shadows */
   --bui-ink-soft: 58 58 56; /* #3A3A38 */
-  --bui-ink-muted: 107 106 102; /* #6B6A66 */
+  --bui-ink-muted: 99 98 94; /* #63625E */
 
-  --bui-red-ink: 184 30 22; /* #B81E16, 5.66:1 on paper */
-  --bui-blue-ink: 33 64 154;
-  --bui-yellow-ink: 107 80 0; /* #6B5000, 6.60:1 on paper */
-  --bui-focus: 33 64 154;
+  --bui-red-ink: 184 30 22; /* #B81E16 */
+  --bui-blue-ink: 18 61 204;
+  --bui-yellow-ink: 107 80 0; /* #6B5000 */
+  --bui-focus: 18 61 204;
 }
 
 .dark:not([data-bui-theme='light']),
@@ -45,12 +45,12 @@
   --bui-paper: 22 20 18; /* near-black warm */
   --bui-paper-dark: 47 43 38;
   --bui-surface: 38 35 31; /* raised dark surface */
-  --bui-ink: 243 239 230; /* light cream becomes the "ink" */
+  --bui-ink: 247 245 237; /* light cream becomes the "ink" */
   --bui-ink-soft: 214 209 198;
   --bui-ink-muted: 158 153 143;
-  --bui-red-ink: 255 122 112; /* #FF7A70, 7.24:1 on dark paper */
+  --bui-red-ink: 255 122 112; /* #FF7A70 */
   --bui-blue-ink: 157 176 224;
-  --bui-yellow-ink: 244 194 13; /* #F4C20D, 11.00:1 on dark paper */
+  --bui-yellow-ink: 255 202 0; /* #FFCA00 */
   --bui-focus: 157 176 224;
 }
 

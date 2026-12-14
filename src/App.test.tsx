@@ -1,192 +1,126 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { version } from '../package.json'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { componentCatalog } from './site/catalog'
 
 afterEach(() => {
   document.documentElement.classList.remove('dark')
   document.documentElement.removeAttribute('data-bui-theme')
   window.localStorage.clear()
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-describe('hero artwork sequence', () => {
-  it('alternates the mascot and geometric board, and preserves the current artwork and focus when paused', () => {
-    vi.useFakeTimers()
-    const { container } = render(<App />)
-    const artwork = container.querySelector('.landing-hero-art')!
-    expect(artwork).toHaveAttribute('data-artwork', 'mascot')
-    expect(artwork.querySelector('.hb .board')?.children).toHaveLength(20)
-    expect(artwork.querySelector('.landing-hero-strip')?.children).toHaveLength(14)
-
-    act(() => vi.advanceTimersByTime(8000))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-    const pause = screen.getByRole('button', { name: 'Pause or resume hero animation' })
-    pause.focus()
-    fireEvent.click(pause)
-    act(() => vi.advanceTimersByTime(16000))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-    const resume = screen.getByRole('button', { name: 'Pause or resume hero animation' })
-    expect(resume).toHaveAttribute('aria-pressed', 'true')
-    expect(resume).toHaveFocus()
-    fireEvent.click(resume)
-    act(() => vi.advanceTimersByTime(8000))
-    expect(artwork).toHaveAttribute('data-artwork', 'mascot')
-    expect(screen.getByRole('button', { name: 'Pause or resume hero animation' })).toHaveFocus()
-    fireEvent.click(screen.getByRole('button', { name: 'Switch hero artwork' }))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-    expect(resume).toHaveAttribute('aria-pressed', 'true')
-    act(() => vi.advanceTimersByTime(16000))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-  })
-
-  it('starts with stable artwork for reduced motion and offers an explicit manual switch', () => {
-    vi.useFakeTimers()
-    vi.stubGlobal('matchMedia', () => ({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-    const { container } = render(<App />)
-    const artwork = container.querySelector('.landing-hero-art')!
-    expect(screen.getByRole('button', { name: 'Pause or resume hero animation' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    act(() => vi.advanceTimersByTime(16000))
-    expect(artwork).toHaveAttribute('data-artwork', 'mascot')
-    fireEvent.click(screen.getByRole('button', { name: 'Switch hero artwork' }))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-    act(() => vi.advanceTimersByTime(16000))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-    expect(artwork.querySelectorAll('.landing-hero-phase[aria-hidden="true"]')).toHaveLength(2)
-  })
-
-  it('suspends automatic cycling while the page is hidden', () => {
-    vi.useFakeTimers()
-    const { container } = render(<App />)
-    const artwork = container.querySelector('.landing-hero-art')!
-    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
-    fireEvent(document, new Event('visibilitychange'))
-    act(() => vi.advanceTimersByTime(16000))
-    expect(artwork).toHaveAttribute('data-artwork', 'mascot')
-    hidden.mockReturnValue(false)
-    fireEvent(document, new Event('visibilitychange'))
-    act(() => vi.advanceTimersByTime(8000))
-    expect(artwork).toHaveAttribute('data-artwork', 'geometry')
-  })
-})
-
-describe('landing discovery and demos', () => {
-  it('persists a named selection using the existing preference key', async () => {
-    render(<App />)
-    await userEvent.click(screen.getByRole('button', { name: 'Dark' }))
-    expect(window.localStorage.getItem('bauhaus-theme')).toBe('dark')
-    await userEvent.click(screen.getByRole('button', { name: 'Light' }))
-    expect(window.localStorage.getItem('bauhaus-theme')).toBe('light')
-  })
-  it('selects exactly the named theme repeatedly, even when storage fails', async () => {
+describe('Bauhaus UI showcase', () => {
+  it('pairs Bau with the original 20-tile board and leaves focus on the manual control', async () => {
     const user = userEvent.setup()
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('blocked')
-    })
+    const { container } = render(<App />)
+    expect(screen.getByRole('img', { name: /Bau resting a paw on a cursor/ })).toBeVisible()
+    const next = screen.getByRole('button', { name: 'Next artwork' })
+    await user.click(next)
+    expect(container.querySelectorAll('.hb .tile')).toHaveLength(20)
+    expect(next).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Previous artwork' }))
+    expect(screen.getByRole('img', { name: /Bau resting a paw on a cursor/ })).toBeVisible()
+  })
+
+  it('keeps all 30 interactive samples and built docs reachable from the sheet', async () => {
+    const user = userEvent.setup()
     render(<App />)
-    for (const name of ['Dark', 'Dark', 'Light', 'Light']) {
-      await user.click(screen.getByRole('button', { name }))
-      expect(document.documentElement).toHaveAttribute('data-bui-theme', name.toLowerCase())
-      expect(document.documentElement.classList.contains('dark')).toBe(name === 'Dark')
+    const section = within(screen.getByRole('region', { name: 'Components' }))
+    expect(section.getAllByRole('article')).toHaveLength(8)
+    await user.click(section.getByRole('button', { name: 'View all' }))
+    const samples = await section.findAllByRole('article')
+    expect(samples).toHaveLength(componentCatalog.length)
+    for (const [name, id] of componentCatalog) {
+      expect(section.getByRole('link', { name: name + ' documentation' })).toHaveAttribute(
+        'href',
+        './storybook/?path=/docs/' + id + '--docs',
+      )
     }
+    await user.click(section.getByRole('button', { name: 'Show less' }))
+    expect(section.getAllByRole('article')).toHaveLength(8)
   })
 
-  it('searches the complete documented catalog and exposes real docs links', async () => {
+  it('moves focus into the mobile menu and closes on Escape or tabbing out', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Search components' }))
-    await user.type(screen.getByRole('textbox', { name: 'Search all components' }), 'Checkbox')
-    expect(screen.getByRole('link', { name: 'Checkbox' })).toHaveAttribute(
-      'href',
-      './storybook/?path=/docs/form-checkbox--docs',
-    )
-    expect(screen.queryByText(/No preview matches/)).not.toBeInTheDocument()
-  })
-
-  it('keeps component discovery available from mobile navigation', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Toggle navigation' }))
-    await user.click(
-      within(screen.getByRole('navigation', { name: 'Primary navigation' })).getByRole('button', {
-        name: 'Search all components',
-      }),
-    )
-    expect(screen.getByRole('textbox', { name: 'Search all components' })).toHaveFocus()
+    // jsdom does not apply the mobile breakpoint.
+    const toggle = screen.getByLabelText('Toggle navigation')
+    toggle.style.display = 'flex'
+    const nav = within(screen.getByRole('navigation', { name: 'Primary navigation' }))
+    toggle.focus()
+    await user.keyboard('{Enter}')
+    expect(nav.getByRole('link', { name: 'Components' })).toHaveFocus()
+    await user.tab()
+    expect(nav.getByRole('link', { name: 'Foundations' })).toHaveFocus()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('textbox', { name: 'Search all components' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Toggle navigation' })).toHaveFocus()
+    expect(toggle).toHaveFocus()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.keyboard('{Enter}')
+    nav.getByRole('link', { name: 'Docs' }).focus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Search components' })).toHaveFocus()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('returns focus to search after Escape or Close search', async () => {
+  it('filters every family, announces empty results, and returns focus after Escape', async () => {
     const user = userEvent.setup()
     render(<App />)
     const trigger = screen.getByRole('button', { name: 'Search components' })
+    // jsdom has no layout. Give the opener a visible rect for tabbable.
+    vi.spyOn(trigger, 'getClientRects').mockReturnValue([new DOMRect(0, 0, 44, 44)] as unknown as DOMRectList)
     await user.click(trigger)
+    const search = screen.getByRole('searchbox', { name: 'Search all components' })
+    expect(search).toHaveFocus()
+    await user.type(search, '  cheCKBox')
+    const results = within(screen.getByRole('dialog'))
+    expect(results.getByRole('link', { name: 'Checkbox' })).toHaveAttribute(
+      'href',
+      './storybook/?path=/docs/form-checkbox--docs',
+    )
+    await user.type(search, 'z')
+    expect(results.getByText(/No components match/)).toBeVisible()
     await user.keyboard('{Escape}')
     expect(trigger).toHaveFocus()
     await user.click(trigger)
-    await user.click(screen.getByRole('button', { name: 'Close search' }))
-    expect(trigger).toHaveFocus()
+    expect(within(screen.getByRole('dialog')).getAllByRole('link')).toHaveLength(componentCatalog.length)
   })
 
-  it('opens an actual modal whose Cancel dismisses it', async () => {
+  it('persists the theme and works even if storage becomes unavailable', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Use dark theme' }))
+    expect(window.localStorage.getItem('bauhaus-theme')).toBe('dark')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    await user.click(screen.getByRole('button', { name: 'Use light theme' }))
+    expect(document.documentElement).toHaveAttribute('data-bui-theme', 'light')
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('opens and cancels a real dialog', async () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Open dialog' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Confirm changes' })
+    const dialog = screen.getByRole('dialog', { name: 'Confirm changes' })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('distinguishes this unpublished preview from the npm install', () => {
+  it('copies the release install command and stylesheet import', async () => {
+    const user = userEvent.setup()
     render(<App />)
-    expect(screen.getByText(/0.2.0dev2 is unpublished/)).toBeInTheDocument()
-    expect(screen.getAllByText(/npm install bauhaus-ui-library@0.1.1/).length).toBeGreaterThan(0)
-    expect(screen.getByRole('link', { name: 'Examples' })).toHaveAttribute(
-      'href',
-      './storybook/?path=/docs/examples-onboarding--docs',
+    await user.click(screen.getByRole('button', { name: 'Copy install command' }))
+    expect(await navigator.clipboard.readText()).toBe(
+      `npm install https://github.com/xhu96/bauhaus-ui-library/releases/download/v${version}/bauhaus-ui-library-${version}.tgz`,
     )
-  })
-})
-
-describe('landing page release messaging', () => {
-  it('shows the current version without claiming a stable release', () => {
-    render(<App />)
-
-    expect(screen.getByRole('link', { name: 'v0.2.0dev2' })).toBeInTheDocument()
-    expect(screen.queryByText(/stable release/i)).not.toBeInTheDocument()
-  })
-
-  it('keeps Issues available without publishing a Discussions entry point', () => {
-    render(<App />)
-
-    expect(screen.getByRole('link', { name: 'Issues' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Discussions' })).not.toBeInTheDocument()
-  })
-
-  it('keeps the first two landing dogs smiling and the running dog neutral', () => {
-    const { container } = render(<App />)
-
-    expect(
-      [...container.querySelectorAll('[data-bui-mascot]')].map((mascot) =>
-        mascot.getAttribute('data-bui-mascot'),
-      ),
-    ).toEqual(['hero-study', 'install-study', 'running-study'])
-    expect(container.querySelectorAll('[data-part="smile"]')).toHaveLength(2)
-    const runningDog = container.querySelector('[data-bui-mascot="running-study"]')!
-    expect(runningDog.querySelector('[data-part="head"]')).toHaveAttribute('data-expression', 'neutral')
-    expect(runningDog.querySelector('[data-part="smile"]')).not.toBeInTheDocument()
-    expect(runningDog.querySelector('[data-part="closed-mouth"]')).toBeInTheDocument()
-    expect(container.querySelector('img[src*="mascot"]')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copy imports' }))
+    expect(await navigator.clipboard.readText()).toContain("import 'bauhaus-ui-library/styles.css'")
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'))
+    await user.click(screen.getByRole('button', { name: 'Copy imports' }))
+    expect(await screen.findByText('Copy failed')).toBeVisible()
   })
 })

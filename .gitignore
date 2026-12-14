@@ -15,3 +15,6 @@ storybook-static
 temp/
 design-qa/
 design-qa.md
+
+# Local npm release candidates and checksums
+/releases/

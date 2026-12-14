@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -46,18 +46,16 @@ export function Modal({
   closeOnBackdrop = true,
   children,
 }: ModalProps) {
-  const [mounted, setMounted] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
-  useEffect(() => setMounted(true), [])
-  useDialogBehavior(mounted && open, panelRef, onClose, portalContainer)
+  const visible = useDialogBehavior(open, panelRef, onClose, portalContainer)
   useEffect(() => {
     if (import.meta.env.DEV && open && !title?.trim() && !ariaLabel?.trim())
       console.warn('Modal requires a title or aria-label for an accessible name.')
   }, [open, title, ariaLabel])
 
-  if (!open || !mounted) return null
+  if (!visible) return null
 
   return createPortal(
     <div
@@ -92,7 +90,7 @@ export function Modal({
           <ModalHeader>
             <h2
               id={titleId}
-              className="bui-reset bui-m-0 bui-font-display bui-text-xl bui-font-bold bui-tracking-tight bui-text-ink"
+              className="bui-reset bui-m-0 [overflow-wrap:anywhere] bui-font-display bui-text-xl bui-font-bold bui-tracking-tight bui-text-ink"
             >
               {title}
             </h2>

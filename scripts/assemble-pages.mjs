@@ -16,19 +16,20 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const argv = process.argv.slice(2)
 const option = (name) => argv[argv.indexOf(name) + 1]
-for (const name of ['--legacy', '--dev', '--sha', '--output'])
+for (const name of ['--legacy', '--release', '--sha', '--output'])
   assert(argv.includes(name) && option(name), `Required ${name}`)
 const legacy = resolve(option('--legacy'))
-const dev = resolve(option('--dev'))
+const release = resolve(option('--release'))
 const output = resolve(option('--output'))
 const sha = option('--sha')
-assert(/^[a-f0-9]{40}$/.test(sha), 'Development provenance must be a full immutable commit SHA')
-const inputs = [
-  join(legacy, 'dist'),
-  join(legacy, 'storybook-static'),
-  join(dev, 'dist-site'),
-  join(dev, 'storybook-static'),
+assert(/^[a-f0-9]{40}$/.test(sha), 'Release provenance must be a full immutable commit SHA')
+const { version } = JSON.parse(readFileSync(join(release, 'package.json'), 'utf8'))
+assert(/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version), 'Expected a stable package version')
+const builds = [
+  { site: join(release, 'dist-site'), docs: join(release, 'storybook-static'), paths: ['', '0.2.0dev'] },
+  { site: join(legacy, 'dist'), docs: join(legacy, 'storybook-static'), paths: ['0.1.1'] },
 ]
+const inputs = builds.flatMap(({ site, docs }) => [site, docs])
 for (const input of inputs) {
   assert(
     lstatSync(input).isDirectory() && !lstatSync(input).isSymbolicLink(),
@@ -40,7 +41,7 @@ for (const input of inputs) {
     'Output cannot contain or overlap inputs',
   )
 }
-assert(output !== dev && output !== legacy && output !== dirname(output), 'Unsafe output directory')
+assert(output !== release && output !== legacy && output !== dirname(output), 'Unsafe output directory')
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 function inventory(root, folder = root) {
   return readdirSync(folder)
@@ -60,14 +61,18 @@ mkdirSync(dirname(output), { recursive: true })
 const staging = mkdtempSync(join(dirname(output), '.pages-staging-'))
 let previous
 try {
-  // Keep the historical preview URLs independent of the branch/package name.
-  for (const [index, destination] of ['', 'storybook', '0.2.0dev', '0.2.0dev/storybook'].entries()) {
-    cpSync(inputs[index], join(staging, destination), { recursive: true, errorOnExist: true })
+  // Keep old preview links working, including nested pages and Storybook queries.
+  const copyOptions = { recursive: true, force: false, errorOnExist: true }
+  for (const { site, docs, paths } of builds) {
+    for (const prefix of paths) {
+      cpSync(site, join(staging, prefix), copyOptions)
+      cpSync(docs, join(staging, prefix, 'storybook'), copyOptions)
+    }
   }
   const manifest = {
-    schema: 1,
+    schema: 2,
     legacy: { version: '0.1.1', sha: '073de432fc4a66a4425d018eed95776e75a5cc7e' },
-    dev: { label: '0.2.0dev2', sha, dirty: argv.includes('--dirty') },
+    release: { version, sha, dirty: argv.includes('--dirty') },
     files: inventory(staging),
   }
   writeFileSync(join(staging, 'provenance.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -83,7 +88,7 @@ try {
   renameSync(staging, output)
   if (previous) console.log(`Previous valid assembly retained: ${previous}`)
   console.log(
-    `Pages assembled locally: ${output}; dev ${sha}${manifest.dev.dirty ? ' (dirty local proof)' : ''}`,
+    `Pages assembled locally: ${output} (${version}, ${sha})${manifest.release.dirty ? ' (dirty local proof)' : ''}`,
   )
 } catch (error) {
   if (previous && !existsSync(output)) renameSync(previous, output)

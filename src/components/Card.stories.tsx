@@ -12,7 +12,7 @@ const meta = {
     accent: { control: 'select', options: ['red', 'blue', 'yellow', 'ink'] },
   },
   args: {
-    shadow: true,
+    shadow: false,
     surface: 'white',
   },
 } satisfies Meta<typeof Card>
@@ -29,7 +29,7 @@ export const Default: Story = {
       </CardHeader>
       <CardBody>
         <p className="bui-text-sm bui-text-ink-soft">
-          Cards group related content behind a thick ink border and a hard offset shadow.
+          Use a card to group related content. Turn on the shadow to lift it off the page.
         </p>
       </CardBody>
       <CardFooter>

@@ -15,7 +15,7 @@
   background: rgb(var(--bui-paper));
 }
 .settings-page .settings-navbar {
-  border: 3px solid rgb(var(--bui-ink));
+  border: var(--bui-border-width) solid rgb(var(--bui-ink));
   padding: 0.7rem 1.2rem;
 }
 .settings-brand-mark {
@@ -49,7 +49,7 @@
   gap: 2rem;
   padding: 2.6rem 0 2rem;
   margin-bottom: 1.6rem;
-  border-bottom: 3px solid rgb(var(--bui-ink));
+  border-bottom: var(--bui-border-width) solid rgb(var(--bui-ink));
 }
 .settings-heading h1 {
   margin: 0;
@@ -115,7 +115,7 @@
   margin: 0;
   min-height: 88px;
   padding: 1rem;
-  border: 3px solid rgb(var(--bui-ink));
+  border: var(--bui-border-width) solid rgb(var(--bui-ink));
   font-size: 1.1rem;
   text-transform: none;
   letter-spacing: -0.015em;
@@ -155,8 +155,8 @@
 }
 .settings-content {
   min-width: 0;
-  border: 3px solid rgb(var(--bui-ink));
-  box-shadow: 7px 7px 0 rgb(var(--bui-ink));
+  border: var(--bui-border-width) solid rgb(var(--bui-ink));
+  box-shadow: var(--bui-shadow-offset) var(--bui-shadow-offset) 0 rgb(var(--bui-ink));
   background: rgb(var(--bui-surface));
 }
 .settings-fields {
@@ -191,7 +191,7 @@
   margin-top: 1.4rem;
 }
 .settings-save-area {
-  border-top: 3px solid rgb(var(--bui-ink));
+  border-top: var(--bui-border-width) solid rgb(var(--bui-ink));
   background: rgb(var(--bui-paper));
   padding: 1.4rem 1.6rem;
 }
@@ -304,7 +304,7 @@
 .settings-load-state {
   min-height: 340px;
   padding: 2rem;
-  border: 3px solid rgb(var(--bui-ink));
+  border: var(--bui-border-width) solid rgb(var(--bui-ink));
   background: rgb(var(--bui-surface));
 }
 .settings-load-state > button {
@@ -403,7 +403,7 @@
     font-size: 0.73rem;
   }
   .settings-example .settings-tabs > button + button {
-    margin-inline-start: -3px;
+    margin-inline-start: calc(-1 * var(--bui-border-width));
   }
   .settings-tab-number {
     display: none;
@@ -411,9 +411,6 @@
   .settings-tab-shape {
     width: 10px;
     height: 10px;
-  }
-  .settings-content {
-    box-shadow: 4px 4px 0 rgb(var(--bui-ink));
   }
   .settings-panel,
   .settings-save-area {

@@ -130,7 +130,7 @@ export function BauhausMascot(input: BauhausMascotProps): JSX_2.Element;
 export type BauhausMascotExpression = 'curious' | 'focused' | 'happy' | 'playful' | 'proud' | 'calm';
 
 // @public
-export type BauhausMascotPose = 'standing' | 'working' | 'running';
+export type BauhausMascotPose = 'sitting' | 'standing' | 'working' | 'running';
 
 // @public
 export interface BauhausMascotProps extends Omit<SVGAttributes<SVGSVGElement>, 'viewBox'> {

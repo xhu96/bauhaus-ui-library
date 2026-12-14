@@ -46,7 +46,7 @@ const sizes: Record<Size, { track: string; knob: string; travel: string }> = {
 }
 
 /**
- * Bauhaus toggle: a thick-bordered track with a sharp square knob that slides.
+ * Bauhaus toggle: a circular knob travelling on a horizontal track.
  * Uses a native checkbox with switch semantics; supports forms, refs, reset,
  * validation, native Space activation and Enter activation.
  */
@@ -120,11 +120,17 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
         dir="ltr"
         className={cn(
           'bui-reset',
-          'bui-pointer-events-none bui-inline-flex bui-h-full bui-w-full bui-items-center bui-border-3 bui-p-0.5 bui-transition-colors bui-duration-100',
+          'bui-pointer-events-none bui-inline-flex bui-h-full bui-w-full bui-items-center bui-rounded-full bui-border-3 bui-p-1 bui-transition-colors bui-duration-100',
           semantics.invalid ? 'bui-border-bred' : 'bui-border-ink',
           'peer-disabled:bui-opacity-50 peer-focus-visible:bui-outline peer-focus-visible:bui-outline-[3px] peer-focus-visible:bui-outline-offset-2 peer-focus-visible:bui-outline-focus',
           'bui-bg-surface',
           onColor[color],
+          color === 'ink'
+            ? 'peer-checked:[&>span]:bui-bg-paper'
+            : color === 'yellow'
+              ? 'peer-checked:[&>span]:bui-bg-coal'
+              : 'peer-checked:[&>span]:bui-bg-white',
+          color === 'red' && !semantics.invalid && 'peer-checked:bui-border-transparent',
           dims.travel,
         )}
       >
@@ -132,7 +138,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
           aria-hidden
           className={cn(
             'bui-reset',
-            'bui-pointer-events-none bui-border-3 bui-border-ink bui-bg-surface bui-transition-transform bui-duration-100 bui-ease-out',
+            'bui-pointer-events-none bui-rounded-full bui-bg-ink bui-transition-transform bui-duration-100 bui-ease-out',
             dims.knob,
             'bui-translate-x-0',
           )}

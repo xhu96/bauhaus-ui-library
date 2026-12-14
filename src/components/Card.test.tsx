@@ -25,7 +25,7 @@ describe('Card', () => {
     const { container } = render(<Card accent="blue">Blue accented card</Card>)
 
     const card = container.firstChild as HTMLElement
-    expect(card).toHaveStyle({ borderTop: '10px solid #21409A' })
+    expect(card).toHaveStyle({ borderTop: '10px solid #123DCC' })
   })
 
   it('supports surface variants and toggling shadow', () => {
@@ -46,6 +46,6 @@ describe('Card', () => {
     )
     card = container.firstChild as HTMLElement
     expect(card).toHaveClass('bui-bg-surface')
-    expect(card).toHaveClass('bui-shadow-hard')
+    expect(card).toHaveClass('bui-shadow-hard', 'bui-card-raised')
   })
 })

@@ -5,14 +5,13 @@ import { expect, it } from 'vitest'
 import BauPage from '../BauPage'
 import bauStyles from '../styles/bau.css?raw'
 
-it('gives the preview installation link a theme color in both link states', async () => {
+it('gives the installation link a theme color in both link states', async () => {
   render(<BauPage />)
-  const link = screen.getByRole('link', { name: 'Install the local preview' })
+  const link = screen.getByRole('link', { name: 'Installation guide' })
   const compiled = await postcss([autoprefixer]).process(bauStyles, { from: undefined })
 
   // Inspect emitted CSS on the rendered anchor. Browsers intentionally hide
   // visited history from getComputedStyle, so match that state explicitly here.
-  // Actual dark-theme pixels/contrast are checked by the controller in CUA.
   for (const visited of [false, true]) {
     let color: string | undefined
     compiled.root.walkRules((rule) => {

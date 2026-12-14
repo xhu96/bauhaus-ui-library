@@ -27,6 +27,7 @@ describe('Accordion', () => {
         </AccordionItem>
       </Accordion>,
     )
+    expect(screen.getByRole('button', { name: 'Profile' })).toHaveClass('bui-bg-byellow', 'bui-text-coal')
     const input = screen.getByRole('textbox', { name: 'Display name' })
     await user.clear(input)
     await user.type(input, 'Anni')

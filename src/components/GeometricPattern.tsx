@@ -1,16 +1,8 @@
 import { useMemo, type HTMLAttributes } from 'react'
+import { artworkColors } from '@/lib/artwork'
 import { cn } from '@/lib/utils'
 
 export type ColorKey = 'red' | 'blue' | 'yellow' | 'ink' | 'paper' | 'white'
-
-const COLORS: Record<ColorKey, string> = {
-  red: '#E63329',
-  blue: '#21409A',
-  yellow: '#F4C20D',
-  ink: '#1C1C1C',
-  paper: '#F3EFE6',
-  white: '#FFFFFF',
-}
 
 type Motif = 'full' | 'half' | 'quarter' | 'triangle' | 'diagonal' | 'dot' | 'plus' | 'ring' | 'leaf'
 const MOTIFS: Motif[] = ['full', 'half', 'quarter', 'triangle', 'diagonal', 'dot', 'plus', 'ring', 'leaf']
@@ -150,8 +142,8 @@ export function GeometricPattern({
       let guard = 0
       while (fgKey === bgKey && guard++ < 6) fgKey = pick([...foregrounds, ...backgrounds])
       out.push({
-        bg: COLORS[bgKey],
-        fg: COLORS[fgKey],
+        bg: artworkColors[bgKey],
+        fg: artworkColors[fgKey],
         motif: pick(MOTIFS),
         rot: pick([0, 90, 180, 270]),
       })
@@ -179,7 +171,7 @@ export function GeometricPattern({
               width="100"
               height="100"
               fill="none"
-              stroke="#1C1C1C"
+              stroke={artworkColors.ink}
               strokeOpacity="0.12"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"

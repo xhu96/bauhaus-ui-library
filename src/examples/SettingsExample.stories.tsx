@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Complete preview-only settings composition. Native controls, retained panels, asynchronous load/save, inline validation, retry without losing edits, discard confirmation and searchable members. The standalone example uses versioned browser storage; replace the injected adapters with your API.',
+          'Edit settings across tabs, retry a failed save without losing edits, confirm discarded changes and search members. The standalone example uses browser storage. Supply your own adapters to connect an API.',
       },
     },
   },

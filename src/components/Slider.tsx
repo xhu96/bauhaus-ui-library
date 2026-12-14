@@ -1,6 +1,6 @@
 import { forwardRef, type InputHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
-import { hex, type BauhausColor } from '@/lib/types'
+import { type BauhausColor } from '@/lib/types'
 import { useFormFieldSemantics } from './FormFieldContext'
 
 export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -8,8 +8,7 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 /**
- * Native range input styled the Bauhaus way: thick-bordered track wrapper and a
- * palette accent color applied via `accent-color`.
+ * Native range input with a primary-colored track and circular thumb.
  */
 export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   {
@@ -26,13 +25,14 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
   ref,
 ) {
   const semantics = useFormFieldSemantics(ariaDescribedBy)
+  const accent = `rgb(var(--bui-${color}))`
 
   return (
     <div
       className={cn(
         'bui-reset',
-        'bui-flex bui-w-full bui-items-center bui-border-3 bui-bg-surface bui-px-3 bui-py-2',
-        semantics.invalid ? 'bui-border-bred' : 'bui-border-ink',
+        'bui-slider bui-flex bui-w-full bui-items-center',
+        semantics.invalid && 'bui-border-3 bui-border-bred',
         disabled && 'bui-cursor-not-allowed bui-opacity-50',
         className,
       )}
@@ -46,7 +46,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
         aria-required={ariaRequired}
         aria-invalid={ariaInvalid ?? (semantics.invalid || undefined)}
         className="bui-reset bui-h-11 bui-w-full bui-cursor-pointer disabled:bui-cursor-not-allowed"
-        style={{ accentColor: color === 'ink' ? 'rgb(var(--bui-ink))' : hex[color], ...style }}
+        style={{ color: accent, accentColor: accent, ...style }}
         {...props}
       />
     </div>
