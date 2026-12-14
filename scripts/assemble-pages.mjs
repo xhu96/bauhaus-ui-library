@@ -58,7 +58,9 @@ function inventory(root, folder = root) {
 // Validate every input before touching a previous valid assembly.
 inputs.forEach((input) => inventory(input))
 mkdirSync(dirname(output), { recursive: true })
-const staging = mkdtempSync(join(dirname(output), '.pages-staging-'))
+const workspace = mkdtempSync(join(dirname(output), '.pages-staging-'))
+// With errorOnExist, even the root of the first copy must be new.
+const staging = join(workspace, 'site')
 let previous
 try {
   // Keep old preview links working, including nested pages and Storybook queries.
@@ -94,5 +96,5 @@ try {
   if (previous && !existsSync(output)) renameSync(previous, output)
   throw error
 } finally {
-  if (existsSync(staging)) rmSync(staging, { recursive: true, force: true })
+  rmSync(workspace, { recursive: true, force: true })
 }
