@@ -9,10 +9,10 @@ The same circle, square and triangle show up in the controls, the pattern genera
 
 ## Installation
 
-Install the package from the GitHub release in a React 18 or 19 project. Use matching versions of React and React DOM and Node.js 20 or later.
+Install Bauhaus UI in a React 18 or 19 project. Use matching versions of React and React DOM and Node.js 20 or later.
 
 ```bash
-npm install https://github.com/xhu96/bauhaus-ui-library/releases/download/v0.2.0/bauhaus-ui-library-0.2.0.tgz
+npm install bauhaus-ui-library
 ```
 
 Import the stylesheet once at your app’s entry point. The package includes the compiled CSS and TypeScript declarations. You can use it without installing Tailwind.
@@ -56,7 +56,7 @@ It uses `keepMounted` on tab panels to preserve edits while you switch tabs. Hid
 
 ## Bau
 
-<img src="https://raw.githubusercontent.com/xhu96/bauhaus-ui-library/v0.2.0/assets/bau.svg" width="180" align="right" alt="Bau resting a paw on a cursor" />
+<img src="https://raw.githubusercontent.com/xhu96/bauhaus-ui-library/v0.2.0/assets/bau.svg" width="180" alt="Bau resting a paw on a cursor" />
 
 `BauhausMascot` renders inline SVG. The four poses share a single head with six expressions.
 The `scene` prop adds a baseline and, in the sitting pose, a pointer under Bau’s paw.
@@ -65,13 +65,19 @@ The `scene` prop adds a baseline and, in the sitting pose, a pointer under Bau�
 import { BauhausMascot } from 'bauhaus-ui-library'
 
 export function Bau() {
-  return <BauhausMascot pose="sitting" expression="playful" direction="left" scene width={240} />
+  return (
+    <BauhausMascot
+      pose="sitting"
+      expression="playful"
+      direction="left"
+      scene
+      width={240}
+    />
+  )
 }
 ```
 
 Use `variant="portrait"` for just the head. Pass a `label` when the illustration conveys information. Otherwise it stays hidden from screen readers.
-
-<br clear="right" />
 
 ## Theming
 
